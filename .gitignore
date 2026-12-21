@@ -1,0 +1,54 @@
+# Dependencies
+/backend/vendor/
+/frontend/node_modules/
+
+# Environment files (examples are committed)
+.env
+.env.*
+!.env.example
+/backend/.env
+/backend/.env.*
+!/backend/.env.example
+/frontend/.env
+/frontend/.env.*
+!/frontend/.env.example
+
+# Laravel runtime
+/backend/storage/*.key
+/backend/storage/logs/*.log
+/backend/storage/framework/cache/data/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/testing/*
+/backend/storage/framework/views/*
+/backend/storage/app/public/media/*
+!/backend/storage/app/public/media/.gitkeep
+/backend/bootstrap/cache/*.php
+/backend/public/storage
+/backend/public/hot
+/backend/.phpunit.result.cache
+/backend/.phpunit.cache
+
+# Next.js
+/frontend/.next/
+/frontend/out/
+/frontend/build/
+/frontend/coverage/
+/frontend/next-env.d.ts
+/frontend/playwright-report/
+/frontend/test-results/
+/frontend/.swc/
+/frontend/.turbo/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+*.tmp
+
+# Local test artifacts
+/artifacts/
+
+# Generated documentation HTML (the PDF is committed)
+/docs/capstone-documentation.html
