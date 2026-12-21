@@ -8,7 +8,7 @@
 | --- | --- |
 | `cd backend && php artisan test` | **132 passed / 1842 assertions** (276.47s) |
 | `cd frontend && npm test` | **6 ملفات / 19 اختبارًا ناجحًا** (Vitest + RTL) |
-| `cd frontend && npm run test:e2e` | **2 passed (39.9s)** — إنشاء/نشر/عرض عام + بحث وترقيم |
+| `cd frontend && npm run test:e2e` | **2 passed** — إنشاء/نشر/عرض عام + بحث وترقيم |
 | `cd frontend && npm run lint` | نظيف (0 أخطاء) |
 | `cd frontend && npm run build` | نجح — كل المسارات مبنية |
 | `php artisan migrate:fresh --seed` | نجح — بيانات واقعية + صور GD |

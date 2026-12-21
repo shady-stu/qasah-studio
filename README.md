@@ -4,7 +4,7 @@
 
 A bilingual, Arabic-first barbershop platform: public site, multi-branch booking engine, full CMS admin, and a Laravel-mediated AI content assistant.
 
-- **Live demo:** `http://localhost:3000` · **API:** `http://localhost:8000/api/v1`
+- **Local demo:** `http://localhost:3000` · **API:** `http://localhost:8000/api/v1`
 - **Design direction:** «دفتر الزيتون والقرمزي» — Olive & Vermilion Ledger
 - **Timezone:** `Asia/Hebron` · **Currency:** ILS (`₪`) · **Default locale:** العربية (`ar`)
 
