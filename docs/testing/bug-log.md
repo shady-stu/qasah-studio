@@ -17,6 +17,8 @@
 | 11 | فشل بناء Next: تعذّر تحميل SWC | الحزمة الأصلية `@next/swc-win32-x64-msvc` لم تُثبَّت مع optional deps | توثيق التثبيت اليدوي المتوافق مع إصدار Next | `npm run build` ناجح |
 | 12 | أثناء الاختبار الآلي عبر PowerShell ظهرت علامات `؟` في شعار الموقع | ترميز الطرفية أرسل نصًا غير UTF-8 إلى API (أداة اختبار، ليس عيبًا في التطبيق) | استعادة القيمة UTF-8 مباشرة من قاعدة البيانات + التحقق | فحص DB/API للـtagline |
 | 13 | مسار `/services` كان بلا بحث/ترقيم، والمدوّنة بلا ترقيم | نطاق واجهة غير مكتمل | إضافة GET search + pagination مع الحفاظ على التصنيف، مع Empty/Retry states | Playwright E2E + فحص حي |
+| 14 | ظهور ErrorPanel متقطّع في SSR تحت الحمل (Next يجلب `/site` و`/home` و`/branches` بالتوازي وخادم PHP المدمج أحادي الخيط) | لا إعادة محاولة عند فشل الشبكة/5xx | `apiGet` يعيد المحاولة مرة واحدة بعد 300ms عند `status=0` أو `5xx` | 6/6 Playwright بعد الإصلاح |
+| 15 | ESLint فحص ملفات تقارير Playwright وعدّها أخطاء Hooks | `playwright-report/` و`test-results/` غير مستثناة | إضافتها إلى `globalIgnores` | `npm run lint` نظيف |
 
 ## قواعد وقائية
 - أي Render جديد يجب أن يسبق معالج `Throwable` العام.

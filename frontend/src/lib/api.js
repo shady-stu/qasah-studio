@@ -11,45 +11,55 @@ export const SITE_URL =
 /**
  * Server-side API GET used by Server Components.
  * Never throws: returns a plain result object so pages can render error states.
+ * Retries once on network/5xx failures because the PHP built-in server used in
+ * local demos is single-threaded and can drop parallel SSR connections.
  */
 export async function apiGet(path, { locale = "ar", timeout = 15000 } = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
+  async function fetchOnce() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
 
-  try {
-    const response = await fetch(`${SERVER_BASE}${path}`, {
-      headers: {
-        Accept: "application/json",
-        "Accept-Language": locale,
-      },
-      cache: "no-store",
-      signal: controller.signal,
-    });
+    try {
+      const response = await fetch(`${SERVER_BASE}${path}`, {
+        headers: {
+          Accept: "application/json",
+          "Accept-Language": locale,
+        },
+        cache: "no-store",
+        signal: controller.signal,
+      });
 
-    const json = await response.json().catch(() => null);
+      const json = await response.json().catch(() => null);
 
-    return {
-      ok: response.ok,
-      status: response.status,
-      data: json?.data ?? null,
-      meta: json?.meta ?? null,
-      error: json?.error ?? (response.ok ? null : { code: "SERVER_ERROR" }),
-      errors: json?.errors ?? null,
-      message: json?.message ?? null,
-    };
-  } catch (error) {
-    return {
-      ok: false,
-      status: 0,
-      data: null,
-      meta: null,
-      error: { code: "NETWORK_ERROR" },
-      errors: null,
-      message: error?.name === "AbortError" ? "timeout" : "network",
-    };
-  } finally {
-    clearTimeout(timer);
+      return {
+        ok: response.ok,
+        status: response.status,
+        data: json?.data ?? null,
+        meta: json?.meta ?? null,
+        error: json?.error ?? (response.ok ? null : { code: "SERVER_ERROR" }),
+        errors: json?.errors ?? null,
+        message: json?.message ?? null,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        status: 0,
+        data: null,
+        meta: null,
+        error: { code: "NETWORK_ERROR" },
+        errors: null,
+        message: error?.name === "AbortError" ? "timeout" : "network",
+      };
+    } finally {
+      clearTimeout(timer);
+    }
   }
+
+  const first = await fetchOnce();
+  if (first.status !== 0 && first.status < 500) return first;
+
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  return fetchOnce();
 }
 
 /** Client-side error carrying the Laravel envelope. */

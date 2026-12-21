@@ -137,10 +137,12 @@ npm run test:watch
 ### 4.3 قبول من الطرف للطرف (Playwright)
 ```powershell
 cd frontend
-npm run test:e2e          # 2 اختبارات
+npm run test:e2e          # 6 اختبارات
 ```
 1. دخول المدير → إنشاء صفحة → حفظ كمسودة → التأكد من 404 العام → نشر → ظهور الصفحة علنًا → حذف.
 2. البحث والترقيم في `/services` عبر الـAPI الحقيقي.
+3. ثلاث اختبارات استجابة (390/768/1366px) بلا Overflow أفقي.
+4. فتح قائمة الجوال والتأكد من ظهور الروابط الأساسية.
 
 المتطلبات: قاعدة بيانات مبذورة، `php artisan serve` و`npm run start`/`dev` (أو يبدأهما Playwright تلقائيًا)، و`DEMO_ADMIN_PASSWORD` في `backend/.env`. ينظّف `backend/scripts/cleanup-e2e.php` أي صفحات اختبار.
 
@@ -221,7 +223,7 @@ npm run docs:pdf          # يولّد مستند الكابستون PDF من م
 | Laravel: API موحّد، تحقق، قيود DB، CORS/CSRF/Throttle | ✅ | 132 اختبارًا |
 | AI: تدفّق كامل، معاينة/تعديل/حفظ صريح، حدود/مهلة/سجل | ✅ (يتطلب مفتاح Gemini للعرض) | `docs/ai-demo-gemini.md` |
 | قبول: إنشاء→نشر→عرض عام + AI | ✅ | Playwright E2E |
-| الاختبارات: Laravel + واجهة + E2E | ✅ | 132 + 19 + 2 |
+| الاختبارات: Laravel + واجهة + E2E | ✅ | 132 + 19 + 6 |
 | Git/SDLC/خطط/QA | ✅ | مستودع محلي + `PROJECT_BOARD.md` + QA/Bug Log |
 | مستند PDF | ✅ | `docs/Qasah-Studio-Capstone-Documentation.pdf` |
 | فيديو 8–12 دقيقة | ⏳ فردي | السكربت جاهز: `docs/demo-video-script.md` |
