@@ -1,0 +1,259 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { apiClient, resetCsrf } from "@/lib/api";
+import { dict } from "@/lib/dictionary";
+import { useLocale } from "@/lib/client-locale";
+import { AdminContext, Icon } from "./ui";
+
+const NAV_SECTIONS = [
+  {
+    label: "admin.nav.content",
+    items: [
+      { href: "/admin", icon: "dashboard", label: "admin.nav.dashboard", permission: "dashboard.view", exact: true },
+      { href: "/admin/pages", icon: "document", label: "admin.nav.pages", permission: "content.manage" },
+      { href: "/admin/posts", icon: "pen", label: "admin.nav.posts", permission: "content.manage" },
+      { href: "/admin/services", icon: "scissors", label: "admin.nav.services", permission: "content.manage" },
+      { href: "/admin/categories", icon: "tag", label: "admin.nav.categories", permission: "content.manage" },
+      { href: "/admin/media", icon: "image", label: "admin.nav.media", permission: "media.manage" },
+      { href: "/admin/ai", icon: "sparkles", label: "admin.nav.ai", permission: "ai.use" },
+    ],
+  },
+  {
+    label: "admin.nav.operations",
+    items: [
+      { href: "/admin/bookings", icon: "calendar", label: "admin.nav.bookings", permission: "bookings.manage" },
+      { href: "/admin/inquiries", icon: "inbox", label: "admin.nav.inquiries", permission: "inquiries.manage" },
+      { href: "/admin/branches", icon: "map", label: "admin.nav.branches", permission: "schedule.manage" },
+      { href: "/admin/barbers", icon: "user", label: "admin.nav.barbers", permission: "schedule.manage" },
+      { href: "/admin/schedule", icon: "clock", label: "admin.nav.schedule", permission: "schedule.manage" },
+    ],
+  },
+  {
+    label: "admin.nav.management",
+    items: [
+      { href: "/admin/navigation", icon: "menu", label: "admin.nav.navigation", permission: "navigation.manage" },
+      { href: "/admin/settings", icon: "settings", label: "admin.nav.settings", permission: "settings.manage" },
+      { href: "/admin/users", icon: "users", label: "admin.nav.users", permission: "users.manage" },
+    ],
+  },
+];
+
+export default function AdminShell({ children }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const isLogin = pathname === "/admin/login";
+
+  const [locale, setLocaleState] = useLocale();
+  const d = dict(locale);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(!isLogin);
+  const [navOpen, setNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (isLogin) {
+      setLoading(false);
+      return;
+    }
+    let alive = true;
+    setLoading(true);
+    apiClient("/auth/me", { locale })
+      .then((payload) => {
+        if (!alive) return;
+        setUser(payload.data?.user || null);
+        if (!payload.data?.user) router.replace("/admin/login");
+      })
+      .catch(() => {
+        if (alive) router.replace("/admin/login");
+      })
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, [isLogin, locale, router]);
+
+  useEffect(() => setNavOpen(false), [pathname]);
+
+  function toggleLocale() {
+    setLocaleState(locale === "ar" ? "en" : "ar");
+  }
+
+  async function logout() {
+    try {
+      await apiClient("/auth/logout", { method: "POST", locale });
+    } catch {
+      // Ignore: the session may already be gone.
+    }
+    resetCsrf();
+    setUser(null);
+    router.replace("/admin/login");
+  }
+
+  const context = { user, setUser, locale, setLocale: setLocaleState, d };
+
+  if (isLogin) {
+    return <AdminContext.Provider value={context}>{children}</AdminContext.Provider>;
+  }
+
+  if (loading) {
+    return (
+      <div className="grid min-h-svh place-items-center bg-[#f3eee2]">
+        <div className="flex flex-col items-center gap-3 text-sm text-ink-soft">
+          <span className="h-9 w-9 rounded-full border-2 border-olive-200 border-t-olive-800 spin" />
+          {d["common.loading"]}
+        </div>
+      </div>
+    );
+  }
+
+  const permissions = user?.permissions || [];
+
+  return (
+    <AdminContext.Provider value={context}>
+      <div className="admin-shell min-h-svh lg:flex" dir={locale === "ar" ? "rtl" : "ltr"}>
+        <aside
+          className={`admin-sidebar fixed inset-y-0 z-50 flex w-64 flex-col transition-transform lg:static lg:translate-x-0 ${
+            navOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full lg:translate-x-0"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 px-4 py-4">
+            <Link href="/admin" className="flex items-center gap-2.5">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-gold text-olive-950">
+                <span className="display text-lg leading-none">ق</span>
+              </span>
+              <span>
+                <span className="display block text-base text-paper">{d["brand.name"]}</span>
+                <span className="block text-[0.58rem] font-bold uppercase tracking-[0.2em] text-paper/40">
+                  {d["admin.title"]}
+                </span>
+              </span>
+            </Link>
+            <button
+              type="button"
+              className="rounded-full p-1.5 text-paper/70 hover:bg-white/10 lg:hidden"
+              onClick={() => setNavOpen(false)}
+              aria-label={d["common.close"]}
+            >
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+
+          <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+            {NAV_SECTIONS.map((section) => {
+              const items = section.items.filter(
+                (item) => !item.permission || permissions.includes(item.permission)
+              );
+              if (!items.length) return null;
+              return (
+                <div key={section.label}>
+                  <p className="mb-1.5 px-2 text-[0.58rem] font-bold uppercase tracking-[0.2em] text-paper/35">
+                    {d[section.label]}
+                  </p>
+                  <div className="space-y-0.5">
+                    {items.map((item) => {
+                      const active = item.exact
+                        ? pathname === item.href
+                        : pathname.startsWith(item.href);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className="admin-nav-link"
+                          data-active={active}
+                        >
+                          <Icon name={item.icon} size={16} />
+                          <span className="truncate">{d[item.label]}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="border-t border-white/10 px-3 py-3">
+            <div className="mb-2 flex items-center gap-2.5 rounded-xl bg-white/5 px-3 py-2">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-olive-700 text-xs font-bold text-paper">
+                {(user?.name || "?").charAt(0)}
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-xs font-bold text-paper">{user?.name}</div>
+                <div className="truncate text-[0.6rem] text-paper/45">
+                  {d[`admin.users.role.${user?.role}`] || user?.role}
+                </div>
+              </div>
+            </div>
+            <div className="flex gap-1.5">
+              <Link
+                href="/"
+                target="_blank"
+                className="admin-nav-link flex-1 justify-center !px-2 !py-1.5 text-[0.7rem]"
+              >
+                <Icon name="external" size={13} />
+                {d["admin.nav.site"]}
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                className="admin-nav-link flex-1 justify-center !px-2 !py-1.5 text-[0.7rem]"
+              >
+                <Icon name="logout" size={13} />
+                {d["admin.signOut"]}
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {navOpen ? (
+          <button
+            type="button"
+            aria-label="close"
+            className="fixed inset-0 z-40 bg-olive-950/40 lg:hidden"
+            onClick={() => setNavOpen(false)}
+          />
+        ) : null}
+
+        <div className="min-w-0 flex-1">
+          <header className="sticky top-0 z-30 border-b border-line bg-[#f7f2e7]/90 backdrop-blur">
+            <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  className="grid h-9 w-9 place-items-center rounded-lg border border-line text-olive-900 lg:hidden"
+                  onClick={() => setNavOpen(true)}
+                  aria-label={d["nav.menu"]}
+                >
+                  <Icon name="menu" size={17} />
+                </button>
+                <div>
+                  <p className="text-[0.58rem] font-bold uppercase tracking-[0.2em] text-ink-soft/50">
+                    {d["admin.title"]}
+                  </p>
+                  <p className="text-sm font-bold text-olive-950">{user?.name}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleLocale}
+                  className="rounded-full border border-line px-3 py-1.5 text-xs font-bold text-olive-900 hover:border-olive-500"
+                >
+                  {locale === "ar" ? "English" : "العربية"}
+                </button>
+                <span className="hidden rounded-full bg-olive-100 px-3 py-1.5 text-xs font-bold text-olive-800 sm:inline">
+                  {d[`admin.users.role.${user?.role}`] || user?.role}
+                </span>
+              </div>
+            </div>
+          </header>
+
+          <main className="px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+        </div>
+      </div>
+    </AdminContext.Provider>
+  );
+}
