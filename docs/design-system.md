@@ -36,6 +36,8 @@
 - `.prose-qs` لمحتوى Markdown من CMS.
 - إداري: `.admin-shell`, `.admin-sidebar`, `.admin-nav-link`, `.admin-card`, `.table`, `.stat-tile`.
 - حركة: `.fade-up`, `.spin`, `.skeleton` مع احترام `prefers-reduced-motion`.
+- تحريري/تفاعلي: `.reveal` (ظهور عند التمرير، يبقى مرئيًا بدون JS)، `.marquee` (شريط متحرك يتوقف عند التحويم)، `.seal` (ختم دائري)، `.nav-link` (خط سفلي ذهبي للنشط)، `.confetti` (احتفال نجاح الحجز).
+- إدارة: `CommandPalette` (`Ctrl/Cmd+K`، تصفية حسب الصلاحيات، Arrow/Enter/Esc)، شارة حالة مفتوح/مغلق في الهيدر، شريط حجز ثابت لصفحة الخدمة على الجوال، وJSON-LD.
 
 ## قواعد UX
 - RTL افتراضي مع `dir="ltr"` للحقول التقنية (هاتف، slug، مراجع).

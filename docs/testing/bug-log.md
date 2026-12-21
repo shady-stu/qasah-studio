@@ -19,6 +19,9 @@
 | 13 | مسار `/services` كان بلا بحث/ترقيم، والمدوّنة بلا ترقيم | نطاق واجهة غير مكتمل | إضافة GET search + pagination مع الحفاظ على التصنيف، مع Empty/Retry states | Playwright E2E + فحص حي |
 | 14 | ظهور ErrorPanel متقطّع في SSR تحت الحمل (Next يجلب `/site` و`/home` و`/branches` بالتوازي وخادم PHP المدمج أحادي الخيط) | لا إعادة محاولة عند فشل الشبكة/5xx | `apiGet` يعيد المحاولة مرة واحدة بعد 300ms عند `status=0` أو `5xx` | 6/6 Playwright بعد الإصلاح |
 | 15 | ESLint فحص ملفات تقارير Playwright وعدّها أخطاء Hooks | `playwright-report/` و`test-results/` غير مستثناة | إضافتها إلى `globalIgnores` | `npm run lint` نظيف |
+| 16 | E2E يعطي 429 على القراءة العامة أثناء الجلسات الثقيلة | حد `public-read` 120/دقيقة + طلبات `/site` مكررة من metadata والـlayout | `PUBLIC_READ_RATE_LIMIT` (محليًا 600، الإنتاج 120) + `getSite` بـReact cache | 7/7 E2E، 0 أخطاء 429 |
+| 17 | صفحة CMS مسودة تعيد 200 مع واجهة 404 | وجود `loading.js` عام يبدأ البث قبل `notFound()` | إزالة loading العام + استدعاء `notFound()` من `generateMetadata` للـcatch-all | فحص curl: 404 + E2E |
+| 18 | اختبار Command Palette يفتح قبل اكتمال تحميل الهيكل | الضغط على `Ctrl+K` مباشرة بعد تغيير URL | انتظار ظهور العنوان/زر البحث ثم فتح اللوحة وملؤها | 7/7 E2E |
 
 ## قواعد وقائية
 - أي Render جديد يجب أن يسبق معالج `Throwable` العام.
