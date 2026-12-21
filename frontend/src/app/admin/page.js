@@ -8,6 +8,7 @@ import { pick } from "@/lib/locale";
 import { formatDate, formatNumber, timeOf } from "@/lib/format";
 import {
   ErrorBlock,
+  Icon,
   LoadingBlock,
   PageHeader,
   useAdmin,
@@ -52,14 +53,27 @@ export default function DashboardPage() {
   const kpis = data?.kpis || {};
   const recent = data?.recent || {};
   const visibleKpis = KPI_DEFS.filter((item) => kpis[item.key] !== undefined);
+  const hour = new Date().getHours();
+  const greeting =
+    locale === "ar"
+      ? hour < 12
+        ? "صباح الخير"
+        : hour < 18
+          ? "مساء الخير"
+          : "طاب مساؤك"
+      : hour < 12
+        ? "Good morning"
+        : hour < 18
+          ? "Good afternoon"
+          : "Good evening";
 
   return (
     <div>
       <PageHeader
         title={
           locale === "ar"
-            ? `${d["admin.welcome"]}، ${user?.name || ""}`
-            : `${d["admin.welcome"]}, ${user?.name || ""}`
+            ? `${greeting}، ${user?.name || ""}`
+            : `${greeting}, ${user?.name || ""}`
         }
         subtitle={arDate(locale)}
         actions={
@@ -85,7 +99,7 @@ export default function DashboardPage() {
                   <div className="flex items-start justify-between gap-2">
                     <span className="stat-value">{formatNumber(kpis[item.key], locale)}</span>
                     <span className="grid h-8 w-8 place-items-center rounded-lg bg-olive-100 text-olive-700">
-                      {item.icon === "check" ? "✓" : "•"}
+                      <Icon name={item.icon} size={15} />
                     </span>
                   </div>
                   <div className="mt-1 text-[0.7rem] font-semibold text-ink-soft/75">

@@ -202,6 +202,30 @@ export default async function ServiceDetailPage({ params }) {
           </div>
         ) : null}
       </section>
+
+      {service.is_bookable ? (
+        <>
+          <div className="h-20 lg:hidden" aria-hidden="true" />
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#fcf9f1]/95 px-4 py-3 shadow-[0_-14px_34px_-24px_rgba(0,0,0,0.45)] backdrop-blur lg:hidden">
+            <div className="mx-auto flex max-w-6xl items-center gap-3">
+              <div className="shrink-0">
+                <div className="text-[0.58rem] font-bold uppercase tracking-[0.18em] text-ink-soft/60">
+                  {d["service.priceLabel"]}
+                </div>
+                <div className="text-lg font-extrabold text-vermilion">
+                  {formatPrice(service.price_ils, locale)}
+                </div>
+              </div>
+              <Link
+                href={`/book?service=${service.slug}`}
+                className="btn btn-accent flex-1"
+              >
+                {d["cta.bookThis"]}
+              </Link>
+            </div>
+          </div>
+        </>
+      ) : null}
     </>
   );
 }

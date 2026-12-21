@@ -2,9 +2,12 @@ import Link from "next/link";
 import ServiceCard from "@/components/site/ServiceCard";
 import PostCard from "@/components/site/PostCard";
 import { BranchCard } from "@/components/site/BranchCard";
+import Marquee from "@/components/site/Marquee";
+import Reveal from "@/components/ui/Reveal";
 import {
   ErrorPanel,
   Ornament,
+  Seal,
   SectionHeading,
 } from "@/components/site/Bits";
 import { apiGet } from "@/lib/api";
@@ -114,6 +117,7 @@ export default async function HomePage() {
             </div>
 
             <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+              <Seal className="absolute -top-6 -start-4 z-20 hidden sm:grid" />
               <div className="absolute -inset-2 rotate-2 rounded-[28px] border border-olive-900/15 bg-white/30" aria-hidden="true" />
               <div className="relative overflow-hidden rounded-[24px] border border-olive-900/20 bg-olive-900 shadow-lift">
                 {hero.media?.url ? (
@@ -159,22 +163,28 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <Marquee locale={locale} />
+
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <SectionHeading
-          eyebrow={d["home.services.eyebrow"]}
-          title={d["home.services.title"]}
-          subtitle={d["home.services.subtitle"]}
-          action={
-            <Link href="/services" className="btn btn-ghost btn-sm">
-              {d["cta.viewAll"]}
-            </Link>
-          }
-        />
-        <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {(home.top_services || []).map((service) => (
-            <ServiceCard key={service.id} service={service} locale={locale} />
-          ))}
-        </div>
+        <Reveal>
+          <SectionHeading
+            eyebrow={d["home.services.eyebrow"]}
+            title={d["home.services.title"]}
+            subtitle={d["home.services.subtitle"]}
+            action={
+              <Link href="/services" className="btn btn-ghost btn-sm">
+                {d["cta.viewAll"]}
+              </Link>
+            }
+          />
+        </Reveal>
+        <Reveal delay={90}>
+          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {(home.top_services || []).map((service) => (
+              <ServiceCard key={service.id} service={service} locale={locale} />
+            ))}
+          </div>
+        </Reveal>
       </section>
 
       {(home.featured_packages || []).length ? (
@@ -188,13 +198,16 @@ export default async function HomePage() {
             }}
           />
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHeading
-              tone="dark"
-              eyebrow={d["home.packages.eyebrow"]}
-              title={d["home.packages.title"]}
-              subtitle={d["home.packages.subtitle"]}
-            />
-            <div className="mt-9 grid gap-5 md:grid-cols-3">
+            <Reveal>
+              <SectionHeading
+                tone="dark"
+                eyebrow={d["home.packages.eyebrow"]}
+                title={d["home.packages.title"]}
+                subtitle={d["home.packages.subtitle"]}
+              />
+            </Reveal>
+            <Reveal delay={90}>
+              <div className="mt-9 grid gap-5 md:grid-cols-3">
               {home.featured_packages.map((pkg) => {
                 const name = field(pkg, "name", locale);
                 const description = field(pkg, "short_description", locale);
@@ -224,7 +237,8 @@ export default async function HomePage() {
                   </Link>
                 );
               })}
-            </div>
+              </div>
+            </Reveal>
           </div>
         </section>
       ) : null}
@@ -244,49 +258,58 @@ export default async function HomePage() {
               )}
             </p>
           </div>
-          <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
-            {[1, 2, 3, 4].map((index) => (
-              <div key={index} className="bg-[#fcf9f1] p-6">
-                <div className="mb-3 flex items-center gap-3">
-                  <span className="display text-2xl text-vermilion">0{index}</span>
-                  <span className="h-px flex-1 bg-line" />
+          <Reveal delay={90}>
+            <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+              {[1, 2, 3, 4].map((index) => (
+                <div key={index} className="bg-[#fcf9f1] p-6">
+                  <div className="mb-3 flex items-center gap-3">
+                    <span className="display text-2xl text-vermilion">0{index}</span>
+                    <span className="h-px flex-1 bg-line" />
+                  </div>
+                  <h3 className="text-base font-extrabold text-olive-950">
+                    {d[`home.why.${index}.title`]}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-7 text-ink-soft">
+                    {d[`home.why.${index}.text`]}
+                  </p>
                 </div>
-                <h3 className="text-base font-extrabold text-olive-950">
-                  {d[`home.why.${index}.title`]}
-                </h3>
-                <p className="mt-1.5 text-sm leading-7 text-ink-soft">
-                  {d[`home.why.${index}.text`]}
-                </p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {branches.length ? (
         <section className="border-y border-line/70 bg-[#f8f3e8] py-16 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHeading
-              eyebrow={d["home.branches.eyebrow"]}
-              title={d["home.branches.title"]}
-              subtitle={d["home.branches.subtitle"]}
-            />
-            <div className="mt-9 grid gap-6 md:grid-cols-2">
-              {branches.map((branch) => (
-                <BranchCard key={branch.id} branch={branch} locale={locale} />
-              ))}
-            </div>
+            <Reveal>
+              <SectionHeading
+                eyebrow={d["home.branches.eyebrow"]}
+                title={d["home.branches.title"]}
+                subtitle={d["home.branches.subtitle"]}
+              />
+            </Reveal>
+            <Reveal delay={90}>
+              <div className="mt-9 grid gap-6 md:grid-cols-2">
+                {branches.map((branch) => (
+                  <BranchCard key={branch.id} branch={branch} locale={locale} />
+                ))}
+              </div>
+            </Reveal>
           </div>
         </section>
       ) : null}
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <SectionHeading
-          eyebrow={pick(locale, "آراء الزبائن", "Guest words")}
-          title={d["home.reviews.title"]}
-        />
-        <div className="mt-9 grid gap-5 md:grid-cols-3">
-          {[1, 2, 3].map((index) => (
+        <Reveal>
+          <SectionHeading
+            eyebrow={pick(locale, "آراء الزبائن", "Guest words")}
+            title={d["home.reviews.title"]}
+          />
+        </Reveal>
+        <Reveal delay={90}>
+          <div className="mt-9 grid gap-5 md:grid-cols-3">
+            {[1, 2, 3].map((index) => (
             <figure key={index} className="card card-pad">
               <div className="mb-3 flex gap-1 text-gold" aria-label="5/5">
                 {[0, 1, 2, 3, 4].map((star) => (
@@ -306,26 +329,31 @@ export default async function HomePage() {
               </figcaption>
             </figure>
           ))}
-        </div>
+          </div>
+        </Reveal>
       </section>
 
       {(home.latest_posts || []).length ? (
         <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
-          <SectionHeading
-            eyebrow={d["home.journal.eyebrow"]}
-            title={d["home.journal.title"]}
-            subtitle={d["home.journal.subtitle"]}
-            action={
-              <Link href="/blog" className="btn btn-ghost btn-sm">
-                {d["cta.viewAll"]}
-              </Link>
-            }
-          />
-          <div className="mt-9 grid gap-5 md:grid-cols-3">
-            {home.latest_posts.map((post) => (
-              <PostCard key={post.id} post={post} locale={locale} />
-            ))}
-          </div>
+          <Reveal>
+            <SectionHeading
+              eyebrow={d["home.journal.eyebrow"]}
+              title={d["home.journal.title"]}
+              subtitle={d["home.journal.subtitle"]}
+              action={
+                <Link href="/blog" className="btn btn-ghost btn-sm">
+                  {d["cta.viewAll"]}
+                </Link>
+              }
+            />
+          </Reveal>
+          <Reveal delay={90}>
+            <div className="mt-9 grid gap-5 md:grid-cols-3">
+              {home.latest_posts.map((post) => (
+                <PostCard key={post.id} post={post} locale={locale} />
+              ))}
+            </div>
+          </Reveal>
         </section>
       ) : null}
 
@@ -339,7 +367,7 @@ export default async function HomePage() {
                 "radial-gradient(circle at 15% 20%, rgba(200,56,36,0.25), transparent 40%), radial-gradient(circle at 85% 85%, rgba(185,150,67,0.25), transparent 40%)",
             }}
           />
-          <div className="relative mx-auto max-w-2xl">
+          <Reveal className="relative mx-auto max-w-2xl">
             <h2 className="display text-3xl text-paper sm:text-4xl">{d["home.cta.title"]}</h2>
             <p className="mt-3 text-sm leading-7 text-paper/70">{d["home.cta.text"]}</p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
@@ -350,7 +378,7 @@ export default async function HomePage() {
                 {d["nav.contact"]}
               </Link>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
     </>

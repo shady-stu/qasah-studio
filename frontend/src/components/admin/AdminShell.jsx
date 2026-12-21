@@ -7,6 +7,7 @@ import { apiClient, resetCsrf } from "@/lib/api";
 import { dict } from "@/lib/dictionary";
 import { useLocale } from "@/lib/client-locale";
 import { AdminContext, Icon } from "./ui";
+import CommandPalette from "./CommandPalette";
 
 const NAV_SECTIONS = [
   {
@@ -109,6 +110,16 @@ export default function AdminShell({ children }) {
   }
 
   const permissions = user?.permissions || [];
+  const paletteItems = NAV_SECTIONS.flatMap((section) =>
+    section.items
+      .filter((item) => !item.permission || permissions.includes(item.permission))
+      .map((item) => ({
+        href: item.href,
+        icon: item.icon,
+        label: d[item.label],
+        section: d[section.label],
+      }))
+  );
 
   return (
     <AdminContext.Provider value={context}>
@@ -239,6 +250,25 @@ export default function AdminShell({ children }) {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => window.dispatchEvent(new Event("qs:command"))}
+                  className="hidden items-center gap-2 rounded-full border border-line bg-white/60 px-3 py-1.5 text-xs font-bold text-ink-soft transition hover:border-olive-400 hover:text-olive-900 sm:flex"
+                >
+                  <Icon name="search" size={14} />
+                  <span>{d["admin.command.search"]}</span>
+                  <kbd className="command-kbd" dir="ltr">
+                    Ctrl K
+                  </kbd>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event("qs:command"))}
+                  className="grid h-9 w-9 place-items-center rounded-lg border border-line text-olive-900 sm:hidden"
+                  aria-label={d["admin.command.open"]}
+                >
+                  <Icon name="search" size={16} />
+                </button>
+                <button
+                  type="button"
                   onClick={toggleLocale}
                   className="rounded-full border border-line px-3 py-1.5 text-xs font-bold text-olive-900 hover:border-olive-500"
                 >
@@ -254,6 +284,7 @@ export default function AdminShell({ children }) {
           <main className="px-4 py-6 sm:px-6 sm:py-8">{children}</main>
         </div>
       </div>
+      <CommandPalette items={paletteItems} locale={locale} />
     </AdminContext.Provider>
   );
 }

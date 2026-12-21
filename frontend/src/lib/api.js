@@ -11,10 +11,26 @@ export const SITE_URL =
 /**
  * Server-side API GET used by Server Components.
  * Never throws: returns a plain result object so pages can render error states.
- * Retries once on network/5xx failures because the PHP built-in server used in
- * local demos is single-threaded and can drop parallel SSR connections.
+ *
+ * `php artisan serve` is single-threaded, so concurrent SSR reads can be
+ * dropped locally. Requests are queued by default; set API_SERIALIZE=false
+ * behind a real multi-worker web server (nginx/php-fpm) to restore concurrency.
  */
-export async function apiGet(path, { locale = "ar", timeout = 15000 } = {}) {
+let apiQueue = Promise.resolve();
+
+export function apiGet(path, { locale = "ar", timeout = 15000 } = {}) {
+  const task = () => apiGetOnce(path, { locale, timeout });
+  if (process.env.API_SERIALIZE === "false") return task();
+
+  const run = apiQueue.then(task, task);
+  apiQueue = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
+}
+
+async function apiGetOnce(path, { locale, timeout }) {
   async function fetchOnce() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
@@ -56,10 +72,19 @@ export async function apiGet(path, { locale = "ar", timeout = 15000 } = {}) {
   }
 
   const first = await fetchOnce();
-  if (first.status !== 0 && first.status < 500) return first;
+  if (first.status !== 0 && first.status < 500) {
+    if (first.status === 429) {
+      console.warn(`[apiGet] ${path} -> 429 ${first.message || ""}`);
+    }
+    return first;
+  }
 
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  return fetchOnce();
+  await new Promise((resolve) => setTimeout(resolve, 350));
+  const retried = await fetchOnce();
+  if (!retried.ok && (retried.status === 0 || retried.status === 429 || retried.status >= 500)) {
+    console.warn(`[apiGet] ${path} -> ${retried.status} ${retried.message || ""}`);
+  }
+  return retried;
 }
 
 /** Client-side error carrying the Laravel envelope. */

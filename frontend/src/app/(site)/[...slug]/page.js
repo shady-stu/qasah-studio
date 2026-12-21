@@ -18,7 +18,8 @@ export async function generateMetadata({ params }) {
   }
 
   const result = await apiGet(`/pages/${encodeURIComponent(segment)}`, { locale });
-  if (!result.ok || !result.data) {
+  if (!result.ok) {
+    if (result.status === 404) notFound();
     return { title: locale === "ar" ? "الصفحة غير موجودة" : "Page not found" };
   }
 

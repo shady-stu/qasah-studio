@@ -92,7 +92,7 @@ export function Notice({ kind = "success", children, onClose = null }) {
       ? "border-vermilion/40 bg-vermilion-soft/50 text-vermilion-dark"
       : "border-olive-300 bg-olive-100 text-olive-900";
   return (
-    <div className={`mb-5 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-semibold ${styles}`}>
+    <div className={`notice-in mb-5 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-semibold ${styles}`}>
       <span>{children}</span>
       {onClose ? (
         <button type="button" onClick={onClose} aria-label="close" className="opacity-70 hover:opacity-100">

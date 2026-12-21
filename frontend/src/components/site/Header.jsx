@@ -1,7 +1,9 @@
 import Link from "next/link";
 import LocaleToggle from "@/components/site/LocaleToggle";
+import NavLink from "@/components/site/NavLink";
 import { dict } from "@/lib/dictionary";
 import { field, pick } from "@/lib/locale";
+import { openStatus } from "@/lib/hours";
 
 const FALLBACK_NAV = [
   { slug: "home", url: "/", label_ar: "الرئيسية", label_en: "Home" },
@@ -46,19 +48,35 @@ function BrandMark({ brand, locale, compact = false }) {
   );
 }
 
-export default function Header({ site, locale }) {
+export default function Header({ site, locale, branches = [] }) {
   const d = dict(locale);
   const headerItems =
     site?.navigation?.header?.filter((item) => item.is_active !== false) ??
     FALLBACK_NAV;
   const items = headerItems.length ? headerItems : FALLBACK_NAV;
   const brand = site?.settings?.brand;
+  const status = openStatus(branches[0]?.weekly_hours, locale);
 
   return (
     <header className="sticky top-0 z-40">
       <div className="bg-olive-950 text-paper/80">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 text-[0.7rem] sm:px-6">
-          <span className="truncate">{dict(locale)["home.hero.trust"]}</span>
+          <div className="flex min-w-0 items-center gap-2.5">
+            {status ? (
+              <span
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-bold"
+                data-open={status.open}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    status.open ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" : "bg-vermilion"
+                  }`}
+                />
+                <span className="truncate">{status.label}</span>
+              </span>
+            ) : null}
+            <span className="hidden truncate sm:inline">{dict(locale)["home.hero.trust"]}</span>
+          </div>
           <a
             href="tel:+970590000001"
             className="hidden font-bold text-gold hover:text-gold-soft sm:inline"
@@ -76,7 +94,7 @@ export default function Header({ site, locale }) {
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
             {items.map((item) => (
               <div key={item.id ?? item.url} className="group relative">
-                <Link
+                <NavLink
                   href={item.url || "/"}
                   className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-paper/85 transition hover:bg-white/10 hover:text-white"
                 >
@@ -86,18 +104,18 @@ export default function Header({ site, locale }) {
                       <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                     </svg>
                   ) : null}
-                </Link>
+                </NavLink>
                 {item.children?.length ? (
                   <div className="invisible absolute start-0 top-full z-50 w-56 translate-y-1 pt-2 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
                     <div className="overflow-hidden rounded-xl border border-line bg-[#fcf9f1] p-1.5 text-ink shadow-lift">
                       {item.children.map((child) => (
-                        <Link
+                        <NavLink
                           key={child.id ?? child.url}
                           href={child.url || "/"}
                           className="block rounded-lg px-3 py-2 text-sm font-medium text-ink-soft transition hover:bg-paper-2 hover:text-olive-900"
                         >
                           {field(child, "label", locale)}
-                        </Link>
+                        </NavLink>
                       ))}
                     </div>
                   </div>
@@ -131,20 +149,20 @@ export default function Header({ site, locale }) {
                 <hr className="rule mb-2" />
                 {items.map((item) => (
                   <div key={item.id ?? item.url}>
-                    <Link
+                    <NavLink
                       href={item.url || "/"}
                       className="block rounded-lg px-3 py-2 text-sm font-semibold text-olive-900 transition hover:bg-paper-2"
                     >
                       {field(item, "label", locale)}
-                    </Link>
+                    </NavLink>
                     {item.children?.map((child) => (
-                      <Link
+                      <NavLink
                         key={child.id ?? child.url}
                         href={child.url || "/"}
                         className="block rounded-lg px-6 py-1.5 text-sm text-ink-soft transition hover:bg-paper-2"
                       >
                         {field(child, "label", locale)}
-                      </Link>
+                      </NavLink>
                     ))}
                   </div>
                 ))}

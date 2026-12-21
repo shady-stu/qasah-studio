@@ -476,6 +476,11 @@ export const AR = {
   "admin.ai.notSaved": "لن يُحفظ شيء حتى تضغط «حفظ كمسودة».",
   "admin.ai.needSubject": "أدخل موضوعاً أولاً.",
   "admin.ai.permission": "ليست لديك صلاحية لاستخدام مساعد المحتوى.",
+  "admin.command.open": "فتح البحث السريع",
+  "admin.command.search": "بحث سريع",
+  "admin.command.placeholder": "ابحث عن صفحة أو إجراء…",
+  "admin.command.empty": "لا توجد نتائج مطابقة.",
+  "admin.command.hint": "↑↓ للتنقل · Enter للفتح · Esc للإغلاق",
 };
 
 export const EN = {
@@ -956,6 +961,11 @@ export const EN = {
   "admin.ai.notSaved": "Nothing is saved until you press “Save as draft”.",
   "admin.ai.needSubject": "Add a subject first.",
   "admin.ai.permission": "You don't have permission to use the content assistant.",
+  "admin.command.open": "Open command palette",
+  "admin.command.search": "Quick search",
+  "admin.command.placeholder": "Search pages or actions…",
+  "admin.command.empty": "No matching results.",
+  "admin.command.hint": "↑↓ to navigate · Enter to open · Esc to close",
 };
 
 export const DICTS = { ar: AR, en: EN };

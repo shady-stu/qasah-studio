@@ -92,7 +92,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('public-read', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+        RateLimiter::for('public-read', fn (Request $request) => Limit::perMinute((int) config('qasah.rate_limits.public_read', 120))->by($request->ip()));
 
         RateLimiter::for('availability', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 

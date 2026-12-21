@@ -1,12 +1,13 @@
 import "./globals.css";
+import { SITE_URL } from "@/lib/api";
+import { getSite } from "@/lib/site";
 import { dirFor } from "@/lib/locale";
 import { getLocale } from "@/lib/locale-server";
-import { apiGet, SITE_URL } from "@/lib/api";
 import { dict } from "@/lib/dictionary";
 
 export async function generateMetadata() {
   const locale = await getLocale();
-  const site = await apiGet("/site", { locale });
+  const site = await getSite(locale);
   const seo = site.data?.settings?.seo;
   const brand = site.data?.settings?.brand;
   const d = dict(locale);

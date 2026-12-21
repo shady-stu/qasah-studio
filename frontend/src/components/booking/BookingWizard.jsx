@@ -15,6 +15,7 @@ import {
   weekdayName,
 } from "@/lib/format";
 import StatusBadge from "@/components/site/StatusBadge";
+import Confetti from "@/components/site/Confetti";
 
 const STEPS = ["branch", "service", "barber", "time", "details", "confirm"];
 const PHONE_RE = /^(?:\+970|00970|0)?5[69]\d{7}$/;
@@ -367,30 +368,33 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
     const startLocal = slot?.starts_at_local;
     return (
       <div className="card mx-auto max-w-2xl overflow-hidden" id="booking-result">
-        <div className="bg-olive-900 px-6 py-8 text-center text-paper">
-          <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-gold text-2xl text-olive-950">
-            ✓
-          </span>
-          <h2 className="display text-2xl">{d["book.successTitle"]}</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-paper/70">
-            {d["book.successText"]}
-          </p>
-          <div className="mx-auto mt-5 flex max-w-sm items-center justify-between gap-3 rounded-xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur">
-            <div className="text-start">
-              <div className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-gold">
-                {d["book.reference"]}
+        <div className="relative overflow-hidden bg-olive-900 px-6 py-8 text-center text-paper">
+          <Confetti />
+          <div className="relative z-10">
+            <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-gold text-2xl text-olive-950">
+              ✓
+            </span>
+            <h2 className="display text-2xl">{d["book.successTitle"]}</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-paper/70">
+              {d["book.successText"]}
+            </p>
+            <div className="mx-auto mt-5 flex max-w-sm items-center justify-between gap-3 rounded-xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur">
+              <div className="text-start">
+                <div className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-gold">
+                  {d["book.reference"]}
+                </div>
+                <div className="text-lg font-extrabold tracking-wider text-paper" dir="ltr">
+                  {booking.reference}
+                </div>
               </div>
-              <div className="text-lg font-extrabold tracking-wider text-paper" dir="ltr">
-                {booking.reference}
-              </div>
+              <button
+                type="button"
+                onClick={copyReference}
+                className="rounded-lg border border-white/25 px-3 py-1.5 text-xs font-bold hover:bg-white/10"
+              >
+                {copied ? "✓" : locale === "ar" ? "نسخ" : "Copy"}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={copyReference}
-              className="rounded-lg border border-white/25 px-3 py-1.5 text-xs font-bold hover:bg-white/10"
-            >
-              {copied ? "✓" : locale === "ar" ? "نسخ" : "Copy"}
-            </button>
           </div>
         </div>
 

@@ -20,6 +20,11 @@ return [
         'reference_alphabet' => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
     ],
 
+    'rate_limits' => [
+        // Local E2E/SSR can raise this; production keeps the documented 120/min.
+        'public_read' => (int) env('PUBLIC_READ_RATE_LIMIT', 120),
+    ],
+
     'ai' => [
         'provider' => env('AI_PROVIDER', 'gemini'),
         'api_key' => env('AI_API_KEY', ''),

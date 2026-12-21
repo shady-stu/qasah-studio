@@ -94,3 +94,13 @@ export function PageHero({ eyebrow, title, subtitle, children = null }) {
     </section>
   );
 }
+
+export function Seal({ className = "" }) {
+  return (
+    <div className={`seal ${className}`.trim()} aria-hidden="true">
+      <span>EST.</span>
+      <strong>2026</strong>
+      <span>RAMALLAH</span>
+    </div>
+  );
+}
