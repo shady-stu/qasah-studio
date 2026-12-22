@@ -7,10 +7,24 @@ export default function LocaleToggle({ locale, className = "" }) {
   const next = locale === "ar" ? "en" : "ar";
 
   function toggle() {
+    const dirty = document.querySelector('[data-booking-active="true"], [data-contact-dirty="true"]');
+    if (dirty) {
+      const message = locale === "ar"
+        ? "لديك بيانات غير محفوظة. سيؤدي تغيير اللغة إلى تجاهلها. هل تريد المتابعة؟"
+        : "You have unsaved input. Changing language will discard it. Continue?";
+      if (!window.confirm(message)) return;
+    }
+    // Flash a fast locale overlay so the switch feels instant instead of blank.
+    const overlay = document.createElement("div");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:9999;background:var(--color-olive-950);transition:opacity .22s ease;";
+    document.body.appendChild(overlay);
     setLocaleCookie(next);
-    // A full reload guarantees the server-rendered <html lang/dir> and all
-    // CMS content re-render in the newly selected language.
-    window.location.reload();
+    // Small delay so the flash is visible, then hard reload for correct <html lang/dir>.
+    setTimeout(() => {
+      overlay.style.opacity = "0";
+      setTimeout(() => document.body.removeChild(overlay), 220);
+      window.location.reload();
+    }, 60);
   }
 
   return (

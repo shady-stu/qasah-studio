@@ -1,7 +1,8 @@
-import { PageHero, ErrorPanel } from "@/components/site/Bits";
+import { EmptyPanel, PageHero } from "@/components/site/Bits";
 import BookingWizard from "@/components/booking/BookingWizard";
 import BookingLookup from "@/components/booking/BookingLookup";
 import { apiGet } from "@/lib/api";
+import { requireApiData } from "@/lib/api-result";
 import { dict } from "@/lib/dictionary";
 import { getLocale } from "@/lib/locale-server";
 
@@ -21,7 +22,7 @@ export default async function BookPage({ searchParams }) {
   const params = await searchParams;
 
   const branchesResult = await apiGet("/branches", { locale });
-  const branches = branchesResult.ok ? branchesResult.data || [] : [];
+  const branches = requireApiData(branchesResult, "branches");
 
   return (
     <>
@@ -32,8 +33,11 @@ export default async function BookPage({ searchParams }) {
       />
 
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        {!branchesResult.ok || branches.length === 0 ? (
-          <ErrorPanel locale={locale} retryHref="/book" />
+        {branches.length === 0 ? (
+          <EmptyPanel
+            locale={locale}
+            message={locale === "ar" ? "لا توجد فروع متاحة للحجز حالياً." : "No branches are available for booking right now."}
+          />
         ) : (
           <BookingWizard
             branches={branches}

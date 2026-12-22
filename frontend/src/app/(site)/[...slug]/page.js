@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import PageView from "@/components/site/PageView";
-import { apiGet } from "@/lib/api";
+import { requireApiData } from "@/lib/api-result";
+import { getCmsPage } from "@/lib/cms";
 import { getLocale } from "@/lib/locale-server";
 import { field, pick } from "@/lib/locale";
 
@@ -17,13 +18,7 @@ export async function generateMetadata({ params }) {
     return { title: locale === "ar" ? "الصفحة غير موجودة" : "Page not found" };
   }
 
-  const result = await apiGet(`/pages/${encodeURIComponent(segment)}`, { locale });
-  if (!result.ok) {
-    if (result.status === 404) notFound();
-    return { title: locale === "ar" ? "الصفحة غير موجودة" : "Page not found" };
-  }
-
-  const page = result.data;
+  const page = requireApiData(await getCmsPage(segment, locale), "page");
   const title =
     pick(locale, page.seo?.title_ar, page.seo?.title_en) || field(page, "title", locale);
   const description =

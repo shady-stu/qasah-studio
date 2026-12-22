@@ -18,6 +18,7 @@ const DOCS = [
   { title: "مرجع API الإداري", file: "docs/phase-1/05b-api-admin-reference.md" },
   { title: "نظام التصميم", file: "docs/design-system.md" },
   { title: "QA Checklist ونتائج الاختبار", file: "docs/testing/qa-checklist.md" },
+  { title: "تدقيق المسارات الرئيسية والأمان", file: "docs/testing/route-audit.md" },
   { title: "سجل الأخطاء والإصلاحات", file: "docs/testing/bug-log.md" },
   { title: "القيود وخطة التحسين", file: "docs/known-limitations.md" },
   { title: "دليل عرض AI الحقيقي (Gemini)", file: "docs/ai-demo-gemini.md" },
@@ -105,7 +106,7 @@ const complianceRows = [
   ["ميزة AI", "توليد/تحسين/SEO/تلخيص عبر Laravel، معاينة وتعديل وحفظ صريح، حدود/مهلة/سجل تدقيق، اختبارات mocked", "مطابق (العرض بمفتاح Gemini)"],
   ["قبول التكامل", "إنشاء → نشر → عرض عام (E2E) + AI دون لمس DB", "مطابق"],
   ["Clean Code وSDLC", "مكوّنات/خدمات/طبقات، README، مستودع Git، commits، لوحة مهام، QA/Bug log", "مطابق"],
-  ["الاختبارات", "132 اختبار Laravel / 1842 تأكيدًا + 19 Vitest + 2 Playwright E2E + lint/build", "مطابق"],
+  ["الاختبارات", "133 اختبار Laravel / 1864 تأكيدًا + 37 Vitest + 17 Playwright E2E + lint/build", "مطابق"],
   ["حزمة التسليم", "كود كامل، Seed، حسابات، README، هذا المستند PDF، سكربت فيديو", "مطابق (الفيديو والدفع إلى GitHub فرديان)"],
 ];
 

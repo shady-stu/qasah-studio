@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiClient, ApiError } from "@/lib/api";
 import {
   useAdmin,
@@ -40,6 +40,7 @@ export default function AdminInquiriesPage() {
   const [targetStatus, setTargetStatus] = useState("new");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const detailRequest = useRef(0);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -63,24 +64,35 @@ export default function AdminInquiriesPage() {
   }, [load]);
 
   async function openDetail(row) {
+    const requestId = ++detailRequest.current;
     setDetailLoading(true);
     setDetail({ id: row.id });
+    setTargetStatus(row.status || "new");
+    setNotes("");
     try {
       const payload = await apiClient(`/admin/inquiries/${row.id}`, { locale });
+      if (requestId !== detailRequest.current) return;
       const inquiry = payload.data.inquiry;
       setDetail(inquiry);
       setTargetStatus(inquiry.status);
       setNotes(inquiry.admin_notes || "");
     } catch (err) {
+      if (requestId !== detailRequest.current) return;
       show(err?.message || "load error", "error");
       setDetail(null);
     } finally {
-      setDetailLoading(false);
+      if (requestId === detailRequest.current) setDetailLoading(false);
     }
   }
 
+  function closeDetail() {
+    detailRequest.current += 1;
+    setDetail(null);
+    setDetailLoading(false);
+  }
+
   async function save() {
-    if (!detail?.id) return;
+    if (!detail?.id || !detail?.status || detailLoading || saving) return;
     setSaving(true);
     try {
       const payload = await apiClient(`/admin/inquiries/${detail.id}`, {
@@ -179,14 +191,14 @@ export default function AdminInquiriesPage() {
       <Modal
         open={!!detail}
         title={detail?.subject || (ar ? "استفسار" : "Inquiry")}
-        onClose={() => setDetail(null)}
+        onClose={closeDetail}
         footer={
           detail?.id ? (
             <>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDetail(null)}>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={closeDetail}>
                 {ar ? "إغلاق" : "Close"}
               </button>
-              <button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={saving}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={saving || detailLoading || !detail?.status}>
                 {saving ? "…" : ar ? "تحديث" : "Update"}
               </button>
             </>

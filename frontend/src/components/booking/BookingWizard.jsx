@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiClient, ApiError } from "@/lib/api";
@@ -104,6 +104,7 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
   const [services, setServices] = useState([]);
   const [servicesLoading, setServicesLoading] = useState(true);
   const [servicesError, setServicesError] = useState(false);
+  const [servicesAttempt, setServicesAttempt] = useState(0);
   const [serviceId, setServiceId] = useState(null);
   const [barbers, setBarbers] = useState([]);
   const [barbersLoading, setBarbersLoading] = useState(false);
@@ -125,6 +126,7 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
   const [submitError, setSubmitError] = useState(null);
   const [booking, setBooking] = useState(null);
   const [copied, setCopied] = useState(false);
+  const availabilityRequest = useRef(0);
 
   const branch = branches.find((item) => item.id === branchId) || null;
   const service = services.find((item) => item.id === serviceId) || null;
@@ -133,29 +135,50 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
       ? null
       : barbers.find((item) => item.id === Number(barberChoice)) || null;
 
-  // Load bookable services once.
+  // Load every catalog page so a valid preselected service is never hidden
+  // merely because it falls after the API's 50-item page limit.
   useEffect(() => {
     let alive = true;
     setServicesLoading(true);
-    apiClient("/services?per_page=50&sort=featured", { locale })
-      .then((payload) => {
-        if (!alive) return;
-        const list = (payload?.data || []).filter(
+    setServicesError(false);
+
+    async function loadServices() {
+      try {
+        const all = [];
+        let page = 1;
+        let lastPage = 1;
+        do {
+          const payload = await apiClient(`/services?per_page=50&sort=featured&page=${page}`, { locale });
+          if (!alive) return;
+          all.push(...(payload?.data || []));
+          lastPage = Math.max(1, Number(payload?.meta?.last_page || 1));
+          page += 1;
+        } while (page <= lastPage && page <= 20);
+
+        const list = all.filter(
           (item) => item.is_bookable && (item.type === "service" || item.type === "package")
         );
         setServices(list);
-        setServicesError(false);
         if (preselect.service) {
           const match = list.find((item) => item.slug === preselect.service);
           if (match) setServiceId(match.id);
         }
-      })
-      .catch(() => alive && setServicesError(true))
-      .finally(() => alive && setServicesLoading(false));
+      } catch {
+        if (alive) setServicesError(true);
+      } finally {
+        if (alive) setServicesLoading(false);
+      }
+    }
+
+    loadServices();
     return () => {
       alive = false;
     };
-  }, [locale, preselect.service]);
+  }, [locale, preselect.service, servicesAttempt]);
+
+  useEffect(() => {
+    setBranchId(initialBranch);
+  }, [initialBranch]);
 
   // Load barbers for the chosen branch + service.
   useEffect(() => {
@@ -183,7 +206,8 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
 
   const loadAvailability = useCallback(
     async (targetDate) => {
-      if (!branchId || !serviceId || !targetDate) return;
+      if (!branchId || !serviceId || !targetDate) return null;
+      const requestId = ++availabilityRequest.current;
       setAvailLoading(true);
       setAvailError(null);
       const query = new URLSearchParams({
@@ -197,10 +221,14 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
           `/bookings/availability?${query.toString()}`,
           { locale }
         );
+        // A slower response for an older date/barber must never replace the
+        // selection the guest is currently looking at.
+        if (requestId !== availabilityRequest.current) return null;
         setAvailability(payload.data);
         setWindowMeta(payload.meta?.window || null);
         return payload.data;
       } catch (error) {
+        if (requestId !== availabilityRequest.current) return null;
         setAvailError(
           error instanceof ApiError && error.status === 422
             ? d["book.errors.validation"]
@@ -209,7 +237,7 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
         setAvailability(null);
         return null;
       } finally {
-        setAvailLoading(false);
+        if (requestId === availabilityRequest.current) setAvailLoading(false);
       }
     },
     [branchId, serviceId, barberChoice, locale, d]
@@ -276,9 +304,10 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
       errors.phone = d["book.errors.validation"];
     }
     if (details.email.trim() && !/^\S+@\S+\.\S+$/.test(details.email.trim())) {
-      errors.email = d["book.errors.validation"];
+      errors.customer_email = d["book.errors.validation"];
     }
     setFieldErrors(errors);
+    setSubmitError(null);
     return Object.keys(errors).length === 0;
   }
 
@@ -326,7 +355,13 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
             loadAvailability(date);
           } else if (error.code === "VALIDATION_ERROR") {
             message = d["book.errors.validation"];
-            setFieldErrors(error.errors || {});
+            const serverErrors = error.errors || {};
+            setFieldErrors({
+              ...serverErrors,
+              name: serverErrors.name || serverErrors.customer_name,
+              phone: serverErrors.phone || serverErrors.customer_phone,
+              customer_email: serverErrors.customer_email || serverErrors.email,
+            });
             setStep(4);
           } else {
             message = error.message || message;
@@ -367,7 +402,7 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
   if (booking) {
     const startLocal = slot?.starts_at_local;
     return (
-      <div className="card mx-auto max-w-2xl overflow-hidden" id="booking-result">
+      <div className="card mx-auto max-w-2xl overflow-hidden" id="booking-result" role="status" aria-live="polite">
         <div className="relative overflow-hidden bg-olive-900 px-6 py-8 text-center text-paper">
           <Confetti />
           <div className="relative z-10">
@@ -383,7 +418,7 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
                 <div className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-gold">
                   {d["book.reference"]}
                 </div>
-                <div className="text-lg font-extrabold tracking-wider text-paper" dir="ltr">
+                <div className="text-lg font-extrabold tracking-wider text-paper" dir="ltr" data-testid="booking-reference">
                   {booking.reference}
                 </div>
               </div>
@@ -461,7 +496,15 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
     step === 4;
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1.55fr_0.85fr]">
+    <div
+      className="grid items-start gap-8 lg:grid-cols-[1.55fr_0.85fr]"
+      data-booking-active={
+        step > 0 ||
+        serviceId !== null ||
+        branchId !== initialBranch ||
+        Object.values(details).some((value) => value.trim())
+      }
+    >
       <div className="card card-pad">
         <StepRail step={step} locale={locale} />
 
@@ -518,8 +561,15 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
                 ))}
               </div>
             ) : servicesError ? (
-              <p className="mt-5 rounded-xl border border-vermilion/30 bg-vermilion-soft/40 px-4 py-3 text-sm text-vermilion-dark">
-                {d["common.loadError"]}
+              <div className="mt-5 rounded-xl border border-vermilion/30 bg-vermilion-soft/40 px-4 py-3 text-sm text-vermilion-dark">
+                <p role="alert">{d["common.loadError"]}</p>
+                <button type="button" className="btn btn-ghost btn-sm mt-3" onClick={() => setServicesAttempt((value) => value + 1)}>
+                  {d["common.retry"]}
+                </button>
+              </div>
+            ) : services.length === 0 ? (
+              <p className="mt-5 rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-soft">
+                {d["services.empty"]}
               </p>
             ) : (
               <div className="mt-5 space-y-3">
@@ -634,6 +684,8 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
                   <button
                     key={chip}
                     type="button"
+                    aria-label={`${chip} · ${label} ${dayNumber}`}
+                    aria-pressed={active}
                     onClick={() => {
                       setDate(chip);
                       setSlot(null);
@@ -682,6 +734,7 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
                     <button
                       key={item.starts_at}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setSlot(item)}
                       className={`rounded-xl border px-2 py-2.5 text-center text-sm font-bold transition ${
                         active
@@ -710,6 +763,12 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
             <h2 className="display text-2xl text-olive-950">{d["book.customerTitle"]}</h2>
             <p className="mt-1 text-sm text-ink-soft/75">{d["book.customerHint"]}</p>
 
+            {submitError ? (
+              <p role="alert" className="mt-4 rounded-xl border border-vermilion/40 bg-vermilion-soft/50 px-4 py-3 text-sm font-semibold text-vermilion-dark">
+                {submitError}
+              </p>
+            ) : null}
+
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="bk-name">
@@ -720,10 +779,13 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
                   className="input"
                   value={details.name}
                   autoComplete="name"
+                  maxLength={100}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? "bk-name-error" : undefined}
                   onChange={(e) => setDetails({ ...details, name: e.target.value })}
                   placeholder={d["book.fields.namePlaceholder"]}
                 />
-                {fieldErrors.name ? <p className="field-error">{String(fieldErrors.name)}</p> : null}
+                {fieldErrors.name ? <p id="bk-name-error" className="field-error">{String(fieldErrors.name)}</p> : null}
               </div>
 
               <div>
@@ -736,13 +798,16 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
                   value={details.phone}
                   inputMode="tel"
                   autoComplete="tel"
+                  maxLength={25}
                   dir="ltr"
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                  aria-describedby={`bk-phone-hint${fieldErrors.phone ? " bk-phone-error" : ""}`}
                   onChange={(e) => setDetails({ ...details, phone: e.target.value })}
                   placeholder="0591234567"
                 />
-                <p className="hint">{d["book.fields.phoneHint"]}</p>
+                <p id="bk-phone-hint" className="hint">{d["book.fields.phoneHint"]}</p>
                 {fieldErrors.phone ? (
-                  <p className="field-error">{String(fieldErrors.phone)}</p>
+                  <p id="bk-phone-error" className="field-error">{String(fieldErrors.phone)}</p>
                 ) : null}
               </div>
 
@@ -756,11 +821,14 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
                   value={details.email}
                   type="email"
                   autoComplete="email"
+                  maxLength={190}
                   dir="ltr"
+                  aria-invalid={Boolean(fieldErrors.customer_email)}
+                  aria-describedby={fieldErrors.customer_email ? "bk-email-error" : undefined}
                   onChange={(e) => setDetails({ ...details, email: e.target.value })}
                 />
                 {fieldErrors.customer_email ? (
-                  <p className="field-error">{String(fieldErrors.customer_email)}</p>
+                  <p id="bk-email-error" className="field-error">{String(fieldErrors.customer_email)}</p>
                 ) : null}
               </div>
 
@@ -773,9 +841,13 @@ export default function BookingWizard({ branches = [], locale = "ar", preselect 
                   className="textarea"
                   rows={3}
                   value={details.notes}
+                  maxLength={500}
+                  aria-invalid={Boolean(fieldErrors.notes)}
+                  aria-describedby={fieldErrors.notes ? "bk-notes-error" : undefined}
                   onChange={(e) => setDetails({ ...details, notes: e.target.value })}
                   placeholder={d["book.fields.notesPlaceholder"]}
                 />
+                {fieldErrors.notes ? <p id="bk-notes-error" className="field-error">{String(fieldErrors.notes)}</p> : null}
               </div>
             </div>
           </div>

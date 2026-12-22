@@ -1,19 +1,22 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { cache } from "react";
 import Markdown from "@/components/ui/Markdown";
 import PostCard from "@/components/site/PostCard";
 import { apiGet } from "@/lib/api";
+import { requireApiData } from "@/lib/api-result";
 import { dict } from "@/lib/dictionary";
 import { field, pick } from "@/lib/locale";
 import { getLocale } from "@/lib/locale-server";
 import { formatDate, readingTime } from "@/lib/format";
 
+const getPost = cache((slug, locale) =>
+  apiGet(`/posts/${encodeURIComponent(slug)}`, { locale })
+);
+
 export async function generateMetadata({ params }) {
   const locale = await getLocale();
   const { slug } = await params;
-  const result = await apiGet(`/posts/${encodeURIComponent(slug)}`, { locale });
-  if (!result.ok || !result.data) return { title: dict(locale)["blog.notFound"] };
-  const post = result.data;
+  const post = requireApiData(await getPost(slug, locale), "post");
   const title =
     pick(locale, post.seo?.title_ar, post.seo?.title_en) || field(post, "title", locale);
   const description =
@@ -39,10 +42,7 @@ export default async function BlogPostPage({ params }) {
   const d = dict(locale);
   const { slug } = await params;
 
-  const result = await apiGet(`/posts/${encodeURIComponent(slug)}`, { locale });
-  if (!result.ok || !result.data) notFound();
-
-  const post = result.data;
+  const post = requireApiData(await getPost(slug, locale), "post");
   const title = field(post, "title", locale);
   const body = field(post, "body", locale);
 

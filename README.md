@@ -123,30 +123,30 @@ npx playwright install chromium
 ### 4.1 الخادم (Laravel)
 ```powershell
 cd backend
-php artisan test          # 132 اختباراً / 1842 تأكيداً (MySQL: qasah_studio_test)
+php artisan test          # 133 اختباراً / 1864 تأكيداً (MySQL: qasah_studio_test)
 ```
 تغطّي الحزمة: الموقع العام، المصادقة، الحجز والتوافر (رمضان/العيد/الاستراحات/التعارض)، الإدارة (محتوى، وسائط، جداول، إعدادات، مستخدمون، استفسارات، AI)، الأذونات، وحدود المعدل، وأغلفة الأخطاء.
 
 ### 4.2 الواجهة (Vitest + Testing Library)
 ```powershell
 cd frontend
-npm test                  # 6 ملفات / 19 اختباراً
+npm test                  # 9 ملفات / 37 اختباراً
 npm run test:watch
 ```
-تغطّي: قاموس اللغتين، تنسيق الأسعار/التواريخ، Markdown الآمن، بطاقة الخدمة، نموذج التواصل (نجاح/خطأ/تحقق)، ومعالج الحجز بالكامل (6 خطوات + رفض رقم هاتف غير صالح).
+تغطّي: قاموس اللغتين، التنسيق وتوقيت Hebron، Markdown الآمن، بطاقة الخدمة، التواصل، معالج الحجز (6 خطوات، 422، البريد، سباق استجابات التوافر، الاختيار بعد 50 خدمة)، حالات 404/500، ومعرض الوسائط والحوارات.
 
 ### 4.3 قبول من الطرف للطرف (Playwright)
 ```powershell
 cd frontend
-npm run test:e2e          # 7 اختبارات
+npm run test:e2e          # 17 اختبارًا
 ```
-1. دخول المدير → إنشاء صفحة → حفظ كمسودة → التأكد من 404 العام → نشر → ظهور الصفحة علنًا → حذف.
-2. البحث والترقيم في `/services` عبر الـAPI الحقيقي.
-3. البحث السريع `Ctrl+K` في الإدارة والتنقّل إلى الوسائط.
-4. ثلاث اختبارات استجابة (390/768/1366px) بلا Overflow أفقي.
-5. فتح قائمة الجوال والتأكد من ظهور الروابط الأساسية.
+1. إنشاء/نشر/عرض CMS، والبحث والترقيم، وCommand Palette، والاستجابة وقائمة الجوال والترويسات.
+2. حجز ضيف حقيقي حتى المرجع والتتبّع المقنّع، ورسالة تواصل حتى معالجتها في الإدارة.
+3. منع مسارات المحرّر المحظورة قبل طلباتها، وفلاتر Dashboard، وانتهاء الجلسة.
+4. الحفاظ على مدخلات الإدارة عند تغيير اللغة، وتحذير discard في الموقع العام.
+5. حماية تحديث الاستفسار من الاستجابات القديمة، ومسودة AI إنجليزية بحقول عربية صريحة.
 
-المتطلبات: قاعدة بيانات مبذورة، `php artisan serve` و`npm run start`/`dev` (أو يبدأهما Playwright تلقائيًا)، و`DEMO_ADMIN_PASSWORD` في `backend/.env`. ينظّف `backend/scripts/cleanup-e2e.php` أي صفحات اختبار.
+المتطلبات: قاعدة بيانات مبذورة، `php artisan serve` و`npm run start`/`dev` (أو يبدأهما Playwright تلقائيًا)، و`DEMO_ADMIN_PASSWORD` و`DEMO_EDITOR_PASSWORD` في `backend/.env`. ينظّف `backend/scripts/cleanup-e2e.php` صفحات/حجوزات/استفسارات/عمليات AI الاختبارية.
 
 ### 4.4 الجودة العامة
 ```powershell
@@ -156,7 +156,7 @@ npm run build
 npm run docs:pdf          # يولّد مستند الكابستون PDF من مستندات المشروع
 ```
 - ESLint (Next core-web-vitals) + بناء إنتاجي ناجح لكل المسارات.
-- أدلة QA الكاملة: `docs/testing/qa-checklist.md` وسجل الأخطاء `docs/testing/bug-log.md`.
+- أدلة QA الكاملة: `docs/testing/qa-checklist.md` وتدقيق المسارات `docs/testing/route-audit.md` وسجل الأخطاء `docs/testing/bug-log.md`.
 
 ---
 
@@ -191,7 +191,8 @@ npm run docs:pdf          # يولّد مستند الكابستون PDF من م
 
 ## 7. ملاحظات أمنية وتشغيلية
 - لا ترفع `.env` أو مفاتيح AI. ملفات `.env.example` فقط.
-- الإنتاج: HTTPS، `SESSION_SECURE_COOKIE=true`، `APP_DEBUG=false`، نسخ احتياطي دوري، و`config:cache`/`route:cache`.
+- الإنتاج: HTTPS، `SESSION_SECURE_COOKIE=true`، `APP_DEBUG=false`، `ENABLE_HSTS=true`، نسخ احتياطي دوري، و`config:cache`/`route:cache`.
+- ترويسات أمان افتراضية (`nosniff`, `DENY`, Referrer/Permissions Policy, COOP) وإزالة `X-Powered-By` من Next.js وLaravel.
 - تخزين الوسائط على قرص `public` مع تحقق حقيقي من الصور (نوع، أبعاد، حجم) وحماية المراجع قبل الحذف.
 - حدود المعدل: دخول 5/دقيقة، حجز 10/دقيقة، تتبّع 20/دقيقة، تواصل 5/دقيقة، عام 120/دقيقة (محليًا 600 عبر `PUBLIC_READ_RATE_LIMIT` للاختبارات الثقيلة)، إدارة 120/دقيقة، AI 20/ساعة + 60/يوم.
 - القيود المعروفة وخطة التحسين: `docs/known-limitations.md`.
@@ -205,6 +206,7 @@ npm run docs:pdf          # يولّد مستند الكابستون PDF من م
 - نموذج البيانات والقواميس: `docs/phase-1/04-*.md`
 - خطة الواجهة: `docs/phase-1/02-ux-and-wireframes.md`
 - QA ونتائج الاختبار: `docs/testing/qa-checklist.md`
+- تدقيق المسارات والأمان: `docs/testing/route-audit.md`
 - سجل الأخطاء: `docs/testing/bug-log.md`
 - القيود وخطة التحسين: `docs/known-limitations.md`
 - عرض AI الحقيقي: `docs/ai-demo-gemini.md`
@@ -222,10 +224,10 @@ npm run docs:pdf          # يولّد مستند الكابستون PDF من م
 | الصفحات العامة + البحث/الترقيم + صفحات CMS الديناميكية | ✅ | الموقع + E2E |
 | لوحة الإدارة/RBAC/CRUD/النشر/الوسائط/الاستفسارات | ✅ | `/admin` + اختبارات Laravel |
 | جودة الواجهة وSEO وحالات التحميل/الخطأ | ✅ | lint/build + QA |
-| Laravel: API موحّد، تحقق، قيود DB، CORS/CSRF/Throttle | ✅ | 132 اختبارًا |
+| Laravel: API موحّد، تحقق، قيود DB، CORS/CSRF/Throttle | ✅ | 133 اختبارًا |
 | AI: تدفّق كامل، معاينة/تعديل/حفظ صريح، حدود/مهلة/سجل | ✅ (يتطلب مفتاح Gemini للعرض) | `docs/ai-demo-gemini.md` |
 | قبول: إنشاء→نشر→عرض عام + AI | ✅ | Playwright E2E |
-| الاختبارات: Laravel + واجهة + E2E | ✅ | 132 + 19 + 7 |
+| الاختبارات: Laravel + واجهة + E2E | ✅ | 133 + 37 + 17 |
 | Git/SDLC/خطط/QA | ✅ | مستودع محلي + `PROJECT_BOARD.md` + QA/Bug Log |
 | مستند PDF | ✅ | `docs/Qasah-Studio-Capstone-Documentation.pdf` |
 | فيديو 8–12 دقيقة | ⏳ فردي | السكربت جاهز: `docs/demo-video-script.md` |

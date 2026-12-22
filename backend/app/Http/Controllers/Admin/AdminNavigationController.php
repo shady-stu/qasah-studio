@@ -110,6 +110,12 @@ class AdminNavigationController extends Controller
             $location = (string) $request->input('location', $item->location);
             $parentId = $request->exists('parent_id') ? $request->input('parent_id') : $item->parent_id;
 
+            if ($location !== 'header' && $item->children()->exists()) {
+                $v->errors()->add('location', 'Move or delete this item\'s children before moving it out of the header.');
+
+                return;
+            }
+
             if ($parentId !== null && $parentId !== '') {
                 if ($location !== 'header') {
                     $v->errors()->add('parent_id', 'Sub-items are only allowed in the header navigation.');

@@ -98,7 +98,7 @@ export function BranchCard({ branch, locale }) {
               {branch.phone}
             </a>
           ) : null}
-          <Link href="/book" className="btn btn-primary btn-sm ms-auto">
+          <Link href={`/book?branch=${encodeURIComponent(branch.slug)}`} className="btn btn-primary btn-sm ms-auto">
             {d["cta.book"]}
           </Link>
         </div>

@@ -81,6 +81,11 @@ class AdminNavigationTest extends ApiTestCase
         $this->patchJson('/api/v1/admin/navigation-items/'.$parentId, ['parent_id' => $other->json('data.item.id')])
             ->assertStatus(422)->assertJsonStructure(['errors' => ['parent_id']]);
 
+        // Moving a parent out of the header would orphan its visible children.
+        $this->patchJson('/api/v1/admin/navigation-items/'.$parentId, ['location' => 'footer_quick'])
+            ->assertStatus(422)->assertJsonStructure(['errors' => ['location']]);
+        $this->assertDatabaseHas('navigation_items', ['id' => $parentId, 'location' => 'header']);
+
         // Update label/url/target.
         $this->patchJson('/api/v1/admin/navigation-items/'.$parentId, [
             'label_ar' => 'خدماتنا',

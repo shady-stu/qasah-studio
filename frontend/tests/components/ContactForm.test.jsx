@@ -75,4 +75,33 @@ describe("ContactForm", () => {
 
     expect(await screen.findByText("The phone is invalid.")).toBeInTheDocument();
   });
+
+  it("rejects an empty form locally with accessible field errors", async () => {
+    apiClient.mockClear();
+    const user = userEvent.setup();
+    render(<ContactForm branches={branches} locale="ar" />);
+
+    await user.click(screen.getByRole("button", { name: "إرسال الرسالة" }));
+
+    expect(screen.getAllByText("هذا الحقل مطلوب.")).toHaveLength(4);
+    expect(screen.getByLabelText(/اسمك/)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/رقم جوالك/)).toHaveAttribute("aria-describedby", "ct-phone-error");
+    expect(apiClient).not.toHaveBeenCalled();
+  });
+
+  it("does not send an invalid Palestinian phone number", async () => {
+    apiClient.mockClear();
+    const user = userEvent.setup();
+    render(<ContactForm branches={branches} locale="ar" />);
+
+    await user.type(screen.getByLabelText(/اسمك/), "ليلى حسن");
+    await user.type(screen.getByLabelText(/رقم جوالك/), "123");
+    await user.type(screen.getByLabelText(/الموضوع/), "حجز مناسبة");
+    await user.type(screen.getByLabelText(/الرسالة/), "أرغب بحجز موعد لمجموعة عرس.");
+    await user.click(screen.getByRole("button", { name: "إرسال الرسالة" }));
+
+    expect(screen.getByLabelText(/رقم جوالك/)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getAllByText("تحقّق من الحقول المحدّدة.").length).toBeGreaterThan(0);
+    expect(apiClient).not.toHaveBeenCalled();
+  });
 });

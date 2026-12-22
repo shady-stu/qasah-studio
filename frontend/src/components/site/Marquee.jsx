@@ -7,7 +7,7 @@ export default function Marquee({ locale = "ar" }) {
   const phrases = PHRASES[locale] || PHRASES.ar;
 
   return (
-    <div className="marquee" dir="ltr" aria-hidden="true">
+    <div className="marquee" dir="ltr" aria-hidden="true" style={{ overflowX: "hidden" }}>
       <div className="marquee-track">
         {[0, 1].map((group) => (
           <div className="marquee-group" key={group}>

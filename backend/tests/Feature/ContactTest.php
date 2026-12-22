@@ -77,6 +77,22 @@ class ContactTest extends ApiTestCase
         $this->assertSame(array_fill(0, 5, '+970591234567'), $phones);
     }
 
+    public function test_contact_inquiry_rejects_an_inactive_branch(): void
+    {
+        $branch = Branch::query()->where('slug', 'ramallah-main')->firstOrFail();
+        $branch->update(['is_active' => false]);
+
+        $this->postJson('/api/v1/contact-inquiries', [
+            'name' => 'ليلى أحمد',
+            'phone' => '0591234567',
+            'branch_id' => $branch->id,
+            'subject' => 'سؤال عن الفرع',
+            'message' => 'هذه رسالة اختبار كافية الطول للتحقق من الفرع.',
+        ])->assertStatus(422)->assertJsonStructure(['errors' => ['branch_id']]);
+
+        $this->assertSame(0, ContactInquiry::query()->count());
+    }
+
     public function test_contact_submissions_are_rate_limited(): void
     {
         $payload = [

@@ -37,11 +37,13 @@ export async function generateMetadata() {
       title,
       description,
       locale: locale === "ar" ? "ar_PS" : "en_US",
+      images: seo?.og_media?.url ? [seo.og_media.url] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: seo?.og_media?.url ? [seo.og_media.url] : undefined,
     },
     icons: {
       icon: "/favicon.ico",
@@ -53,7 +55,7 @@ export default async function RootLayout({ children }) {
   const locale = await getLocale();
 
   return (
-    <html lang={locale} dir={dirFor(locale)}>
+    <html lang={locale} dir={dirFor(locale)} data-scroll-behavior="smooth">
       <body className="min-h-svh">{children}</body>
     </html>
   );

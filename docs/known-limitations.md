@@ -33,7 +33,7 @@
 | منخفضة | تصدير CSV للحجوزات/الاستفسارات وتقارير موسمية. |
 
 ## 3. ملاحظات أمنية للإنتاج
-- HTTPS إلزامي + `SESSION_SECURE_COOKIE=true` + `APP_DEBUG=false`.
+- HTTPS إلزامي + `SESSION_SECURE_COOKIE=true` + `APP_DEBUG=false` + `ENABLE_HSTS=true` في الواجهة والـAPI.
 - `config:cache`/`route:cache`، ونسخ احتياطي دوري لقاعدة البيانات والوسائط.
 - تدوير مفاتيح AI ووضعها في مدير أسرار، ومراقبة الحدود والتكلفة.
 - مراجعة CORS/Sanctum domains لتطابق النطاقات الإنتاجية فقط.

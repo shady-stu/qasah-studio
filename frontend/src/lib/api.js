@@ -185,6 +185,9 @@ export async function apiClient(path, options = {}) {
   const payload = await response.json().catch(() => null);
 
   if (!response.ok) {
+    if (response.status === 401 && path.startsWith("/admin/") && typeof window !== "undefined") {
+      window.dispatchEvent(new Event("qs:session-expired"));
+    }
     throw new ApiError(
       payload?.message || `Request failed (${response.status})`,
       response.status,
@@ -240,6 +243,9 @@ export async function uploadMedia(file, meta = {}, locale = "ar", retried = fals
   }
 
   if (!response.ok) {
+    if (response.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new Event("qs:session-expired"));
+    }
     throw new ApiError(
       payload?.message || `Upload failed (${response.status})`,
       response.status,

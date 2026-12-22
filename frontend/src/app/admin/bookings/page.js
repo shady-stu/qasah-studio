@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { apiClient, ApiError } from "@/lib/api";
 import {
   useAdmin,
@@ -19,21 +20,16 @@ import {
 import StatusBadge from "@/components/site/StatusBadge";
 import { field, pick } from "@/lib/locale";
 import { formatPrice, timeOf } from "@/lib/format";
+import { hebronLocalToIso } from "@/lib/zoned-time";
 
 const STATUS_OPTIONS = ["pending", "confirmed", "completed", "cancelled"];
 
-function toIso(localValue) {
-  if (!localValue) return "";
-  try {
-    return new Date(localValue).toISOString();
-  } catch {
-    return "";
-  }
-}
-
-export default function AdminBookingsPage() {
+function AdminBookingsContent() {
   const { locale } = useAdmin();
   const ar = locale === "ar";
+  const searchParams = useSearchParams();
+  const requestedStatus = searchParams.get("status") || "";
+  const normalizedStatus = STATUS_OPTIONS.includes(requestedStatus) ? requestedStatus : "";
   const { notice, show, clear } = useNotice();
 
   const [rows, setRows] = useState([]);
@@ -43,7 +39,7 @@ export default function AdminBookingsPage() {
 
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(normalizedStatus);
   const [date, setDate] = useState("");
   const [page, setPage] = useState(1);
 
@@ -69,6 +65,11 @@ export default function AdminBookingsPage() {
   });
   const [manualErrors, setManualErrors] = useState({});
   const [manualBusy, setManualBusy] = useState(false);
+
+  useEffect(() => {
+    setStatus(normalizedStatus);
+    setPage(1);
+  }, [normalizedStatus]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -166,7 +167,7 @@ export default function AdminBookingsPage() {
         branch_id: Number(manual.branch_id),
         service_id: Number(manual.service_id),
         barber_id: Number(manual.barber_id),
-        starts_at: toIso(manual.starts_at),
+        starts_at: hebronLocalToIso(manual.starts_at),
         customer_name: manual.customer_name.trim(),
         customer_phone: manual.customer_phone.trim(),
         ...(manual.customer_email.trim() ? { customer_email: manual.customer_email.trim() } : {}),
@@ -416,7 +417,7 @@ export default function AdminBookingsPage() {
 
           <Field label={ar ? "الموعد (تاريخ ووقت)" : "Appointment (date & time)"} error={manualErrors.starts_at}>
             <input className="input" type="datetime-local" value={manual.starts_at} onChange={(event) => setManual({ ...manual, starts_at: event.target.value })} />
-            {manual.starts_at ? <p className="hint" dir="ltr">{toIso(manual.starts_at)}</p> : null}
+            {manual.starts_at ? <p className="hint" dir="ltr">{hebronLocalToIso(manual.starts_at)}</p> : null}
           </Field>
 
           <Field label={ar ? "اسم الزبون" : "Customer name"} error={manualErrors.customer_name}>
@@ -457,5 +458,13 @@ function Info({ label, value, dir }) {
       <dt className="text-[0.62rem] font-bold uppercase tracking-wider text-ink-soft/60">{label}</dt>
       <dd className="font-semibold text-olive-950" dir={dir}>{value || "—"}</dd>
     </div>
+  );
+}
+
+export default function AdminBookingsPage() {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <AdminBookingsContent />
+    </Suspense>
   );
 }

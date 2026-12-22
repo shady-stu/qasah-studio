@@ -16,6 +16,10 @@ class PublicSiteTest extends ApiTestCase
         $response = $this->getJson('/api/v1/site')->assertOk();
 
         $response->assertJsonPath('success', true)
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeaderMissing('X-Powered-By')
             ->assertJsonPath('data.settings.brand.name_ar', 'قصّة ستوديو')
             ->assertJsonPath('data.settings.brand.name_en', 'Qasah Studio')
             ->assertJsonPath('data.settings.brand.logo.alt_en', 'Qasah Studio logo')
@@ -26,11 +30,13 @@ class PublicSiteTest extends ApiTestCase
             ->assertJsonCount(2, 'data.navigation.footer_legal')
             ->assertJsonPath('data.navigation.header.0.url', '/');
 
-        // Private settings (home_hero, policy, contact_email, og) must never leak here.
+        // Private settings never leak; the social image is exposed only as
+        // public media data, never as its internal setting key/ID.
         $response->assertJsonMissingPath('data.settings.home_hero')
             ->assertJsonMissingPath('data.settings.brand.contact_email')
             ->assertJsonMissingPath('data.settings.booking.policy_ar')
-            ->assertJsonMissingPath('data.settings.seo.og_media_id');
+            ->assertJsonMissingPath('data.settings.seo.og_media_id')
+            ->assertJsonStructure(['data' => ['settings' => ['seo' => ['og_media' => ['url', 'alt_ar', 'alt_en']]]]]);
     }
 
     public function test_home_returns_hero_and_aggregates(): void

@@ -3,17 +3,20 @@ import { dict } from "@/lib/dictionary";
 import { field, pick } from "@/lib/locale";
 
 function Column({ title, links, locale }) {
-  if (!links?.length) return null;
+  const activeLinks = links?.filter((link) => link.is_active !== false) || [];
+  if (!activeLinks.length) return null;
   return (
     <div>
       <h3 className="mb-3 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-gold">
         {title}
       </h3>
       <ul className="space-y-2 text-sm">
-        {links.map((link) => (
+        {activeLinks.map((link) => (
           <li key={link.id ?? link.url}>
             <Link
               href={link.url || "/"}
+              target={link.target === "blank" ? "_blank" : undefined}
+              rel={link.target === "blank" ? "noopener noreferrer" : undefined}
               className="text-paper/70 transition hover:text-paper"
             >
               {field(link, "label", locale)}

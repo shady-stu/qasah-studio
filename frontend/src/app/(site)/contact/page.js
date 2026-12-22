@@ -1,8 +1,9 @@
 import Link from "next/link";
 import ContactForm from "@/components/site/ContactForm";
 import { BranchCard } from "@/components/site/BranchCard";
-import { ErrorPanel, PageHero } from "@/components/site/Bits";
+import { PageHero } from "@/components/site/Bits";
 import { apiGet } from "@/lib/api";
+import { requireApiData } from "@/lib/api-result";
 import { dict } from "@/lib/dictionary";
 import { pick } from "@/lib/locale";
 import { getLocale } from "@/lib/locale-server";
@@ -25,7 +26,7 @@ export default async function ContactPage() {
     apiGet("/site", { locale }),
   ]);
 
-  const branches = branchesResult.ok ? branchesResult.data || [] : [];
+  const branches = requireApiData(branchesResult, "branches");
   const contact = siteResult.data?.settings?.contact || {};
   const socials = [
     ["instagram_url", "Instagram"],
@@ -61,11 +62,7 @@ export default async function ContactPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="grid items-start gap-8 lg:grid-cols-[1.25fr_0.75fr]">
-          {branchesResult.ok ? (
-            <ContactForm branches={branches} locale={locale} />
-          ) : (
-            <ErrorPanel locale={locale} retryHref="/contact" />
-          )}
+          <ContactForm branches={branches} locale={locale} />
 
           <aside className="space-y-5">
             <div className="card p-5">

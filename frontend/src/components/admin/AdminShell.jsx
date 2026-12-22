@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { apiClient, resetCsrf } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import { apiClient, ApiError, resetCsrf } from "@/lib/api";
 import { dict } from "@/lib/dictionary";
 import { useLocale } from "@/lib/client-locale";
 import { AdminContext, Icon } from "./ui";
@@ -51,7 +51,10 @@ export default function AdminShell({ children }) {
   const d = dict(locale);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(!isLogin);
+  const [authError, setAuthError] = useState(null);
+  const [authAttempt, setAuthAttempt] = useState(0);
   const [navOpen, setNavOpen] = useState(false);
+  const authenticated = useRef(false);
 
   useEffect(() => {
     if (isLogin) {
@@ -59,23 +62,47 @@ export default function AdminShell({ children }) {
       return;
     }
     let alive = true;
-    setLoading(true);
+    // Locale changes refresh permissions in the background without unmounting
+    // editors, filters, or other unsaved page state.
+    if (!authenticated.current) setLoading(true);
+    setAuthError(null);
     apiClient("/auth/me", { locale })
       .then((payload) => {
         if (!alive) return;
-        setUser(payload.data?.user || null);
-        if (!payload.data?.user) router.replace("/admin/login");
+        const nextUser = payload.data?.user || null;
+        authenticated.current = Boolean(nextUser);
+        setUser(nextUser);
+        if (!nextUser) router.replace("/admin/login");
       })
-      .catch(() => {
-        if (alive) router.replace("/admin/login");
+      .catch((error) => {
+        if (!alive) return;
+        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+          authenticated.current = false;
+          setUser(null);
+          router.replace("/admin/login");
+        } else {
+          setAuthError(error?.message || (locale === "ar" ? "تعذّر التحقق من الجلسة." : "Could not verify your session."));
+        }
       })
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
-  }, [isLogin, locale, router]);
+  }, [isLogin, locale, router, authAttempt]);
 
   useEffect(() => setNavOpen(false), [pathname]);
+
+  useEffect(() => {
+    function expireSession() {
+      authenticated.current = false;
+      setUser(null);
+      setLoading(false);
+      resetCsrf();
+      router.replace("/admin/login");
+    }
+    window.addEventListener("qs:session-expired", expireSession);
+    return () => window.removeEventListener("qs:session-expired", expireSession);
+  }, [router]);
 
   function toggleLocale() {
     setLocaleState(locale === "ar" ? "en" : "ar");
@@ -88,6 +115,7 @@ export default function AdminShell({ children }) {
       // Ignore: the session may already be gone.
     }
     resetCsrf();
+    authenticated.current = false;
     setUser(null);
     router.replace("/admin/login");
   }
@@ -109,7 +137,25 @@ export default function AdminShell({ children }) {
     );
   }
 
+  if (authError && !user) {
+    return (
+      <div className="grid min-h-svh place-items-center bg-[#f3eee2] px-4">
+        <div className="card max-w-md p-6 text-center" role="alert">
+          <h1 className="display text-2xl text-olive-950">{d["common.error"]}</h1>
+          <p className="mt-2 text-sm leading-6 text-ink-soft">{authError}</p>
+          <button type="button" className="btn btn-primary mt-5" onClick={() => setAuthAttempt((value) => value + 1)}>
+            {d["common.retry"]}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const permissions = user?.permissions || [];
+  const routeItem = NAV_SECTIONS.flatMap((section) => section.items).find((item) =>
+    item.exact ? pathname === item.href : pathname.startsWith(item.href)
+  );
+  const denied = Boolean(routeItem?.permission && !permissions.includes(routeItem.permission));
   const paletteItems = NAV_SECTIONS.flatMap((section) =>
     section.items
       .filter((item) => !item.permission || permissions.includes(item.permission))
@@ -281,7 +327,26 @@ export default function AdminShell({ children }) {
             </div>
           </header>
 
-          <main className="px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+          <main className="px-4 py-6 sm:px-6 sm:py-8">
+            {denied ? (
+              <section className="card mx-auto max-w-xl p-8 text-center" role="alert">
+                <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-vermilion-soft text-vermilion-dark">
+                  <Icon name="close" size={20} />
+                </span>
+                <h1 className="display mt-4 text-2xl text-olive-950">
+                  {locale === "ar" ? "غير مصرّح بالوصول" : "Access denied"}
+                </h1>
+                <p className="mt-2 text-sm leading-7 text-ink-soft">
+                  {locale === "ar"
+                    ? "هذا القسم مخصّص لدور آخر. لم يتم إرسال أي طلب إلى بياناته."
+                    : "This section requires another role. No request was sent to its data."}
+                </p>
+                <Link href="/admin" className="btn btn-primary mt-5">
+                  {d["admin.nav.dashboard"]}
+                </Link>
+              </section>
+            ) : children}
+          </main>
         </div>
       </div>
       <CommandPalette items={paletteItems} locale={locale} />

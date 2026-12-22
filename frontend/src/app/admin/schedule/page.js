@@ -340,51 +340,48 @@ export default function AdminSchedulePage() {
                 const active = selectedPeriod?.id === period.id;
                 return (
                   <li key={period.id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPeriod(period)}
-                      className={`w-full rounded-xl border px-3 py-2.5 text-start transition ${
+                    <div
+                      className={`w-full rounded-xl border px-3 py-2.5 transition ${
                         active ? "border-olive-900 bg-olive-100" : "border-line bg-white hover:border-olive-300"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-extrabold text-olive-950">
-                          {period.is_default ? pick(locale, period.name_ar, period.name_en) : field(period, "name", locale)}
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSelectedPeriod(period)}
+                        className="w-full text-start"
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-extrabold text-olive-950">
+                            {period.is_default ? pick(locale, period.name_ar, period.name_en) : field(period, "name", locale)}
+                          </span>
+                          <span className={`badge ${period.status === "default" || period.status === "active" ? "badge-olive" : period.status === "upcoming" ? "badge-gold" : "badge-neutral"}`}>
+                            {statusLabels[period.status] || period.status}
+                          </span>
                         </span>
-                        <span className={`badge ${period.status === "default" || period.status === "active" ? "badge-olive" : period.status === "upcoming" ? "badge-gold" : "badge-neutral"}`}>
-                          {statusLabels[period.status] || period.status}
-                        </span>
-                      </div>
-                      <div className="mt-1 flex items-center justify-between gap-2 text-[0.66rem] text-ink-soft/60">
-                        <span dir="ltr">
+                        <span className="mt-1 block text-[0.66rem] text-ink-soft/60" dir="ltr">
                           {period.starts_on ? `${period.starts_on} → ${period.ends_on}` : ar ? "دائم" : "Permanent"}
                         </span>
-                        <span className="flex gap-1.5">
+                      </button>
+                      <div className="mt-1 flex justify-end gap-1.5 text-[0.66rem]">
+                        <button
+                          type="button"
+                          className="underline decoration-dotted hover:text-olive-900"
+                          onClick={() => openPeriodEdit(period)}
+                        >
+                          {ar ? "تعديل" : "Edit"}
+                        </button>
+                        {!period.is_default ? (
                           <button
                             type="button"
-                            className="underline decoration-dotted hover:text-olive-900"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              openPeriodEdit(period);
-                            }}
+                            className="text-vermilion-dark hover:underline"
+                            onClick={() => deletePeriod(period)}
                           >
-                            {ar ? "تعديل" : "Edit"}
+                            {ar ? "حذف" : "Delete"}
                           </button>
-                          {!period.is_default ? (
-                            <button
-                              type="button"
-                              className="text-vermilion-dark hover:underline"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                deletePeriod(period);
-                              }}
-                            >
-                              {ar ? "حذف" : "Delete"}
-                            </button>
-                          ) : null}
-                        </span>
+                        ) : null}
                       </div>
-                    </button>
+                    </div>
                   </li>
                 );
               })}

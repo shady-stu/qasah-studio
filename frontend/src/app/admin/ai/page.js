@@ -64,7 +64,7 @@ export default function AdminAiPage() {
 
   const [categories, setCategories] = useState({ post: [], service: [] });
   const [savePanel, setSavePanel] = useState(false);
-  const [draft, setDraft] = useState({ category_id: "", slug: "", price: "60", duration: "45" });
+  const [draft, setDraft] = useState({ category_id: "", slug: "", price: "60", duration: "45", arabic_title: "", arabic_body: "" });
   const [savingDraft, setSavingDraft] = useState(false);
   const [createdDraft, setCreatedDraft] = useState(null);
   const [errors, setErrors] = useState({});
@@ -159,6 +159,8 @@ export default function AdminAiPage() {
         slug: slugify(form.subject),
         price: "60",
         duration: "45",
+        arabic_title: "",
+        arabic_body: "",
       });
       show(ar ? "تم توليد الاقتراح. راجعه وعدّله قبل الحفظ." : "Suggestion generated. Review and edit before saving.");
       loadHistory();
@@ -198,6 +200,24 @@ export default function AdminAiPage() {
     const subject = form.subject.trim() || (ar ? "مسودة جديدة" : "New draft");
     const title = (variant.meta_title || subject).trim();
     const isEnglish = variant.locale === "en";
+    if (isEnglish) {
+      const requiredErrors = {};
+      if (!draft.arabic_title.trim()) {
+        const key = form.content_type === "service" ? "name_ar" : "title_ar";
+        requiredErrors[key] = [ar ? "أدخل عنواناً عربياً صريحاً للمسودة." : "Enter an explicit Arabic title for the draft."];
+      }
+      if (form.content_type === "post" && !draft.arabic_body.trim()) {
+        requiredErrors.body_ar = [ar ? "أدخل المحتوى العربي؛ لن ننسخ النص الإنجليزي إلى الحقل العربي." : "Enter Arabic body content; English text is never copied into Arabic fields."];
+      }
+      if (Object.keys(requiredErrors).length) {
+        setErrors(requiredErrors);
+        show(ar ? "أكمل الحقول العربية المطلوبة قبل الحفظ." : "Complete the required Arabic fields before saving.", "error");
+        setSavingDraft(false);
+        return;
+      }
+    }
+    const arabicTitle = isEnglish ? draft.arabic_title.trim() : subject;
+    const arabicBody = isEnglish ? draft.arabic_body.trim() : null;
     const slug = draft.slug.trim() || slugify(subject);
 
     let path = "";
@@ -208,10 +228,10 @@ export default function AdminAiPage() {
       body = {
         category_id: Number(draft.category_id),
         slug,
-        title_ar: subject,
+        title_ar: arabicTitle,
         ...(isEnglish ? { title_en: title } : { title_en: null }),
-        excerpt_ar: variant.summary || null,
-        body_ar: isEnglish ? "" : variant.body || subject,
+        excerpt_ar: isEnglish ? null : variant.summary || null,
+        body_ar: isEnglish ? arabicBody : variant.body || subject,
         ...(isEnglish ? { body_en: variant.body } : {}),
         seo_title_ar: isEnglish ? null : variant.meta_title || null,
         ...(isEnglish ? { seo_title_en: variant.meta_title } : {}),
@@ -226,10 +246,10 @@ export default function AdminAiPage() {
         category_id: Number(draft.category_id),
         type: "service",
         slug,
-        name_ar: subject,
+        name_ar: arabicTitle,
         ...(isEnglish ? { name_en: title } : { name_en: null }),
-        short_description_ar: variant.summary || null,
-        description_ar: isEnglish ? null : variant.body || null,
+        short_description_ar: isEnglish ? null : variant.summary || null,
+        description_ar: isEnglish ? arabicBody || null : variant.body || null,
         ...(isEnglish ? { description_en: variant.body } : {}),
         price_ils: String(Number(draft.price || 0)),
         duration_minutes: Number(draft.duration || 30),
@@ -244,10 +264,10 @@ export default function AdminAiPage() {
       path = "/admin/pages";
       body = {
         slug,
-        title_ar: subject,
+        title_ar: arabicTitle,
         ...(isEnglish ? { title_en: title } : { title_en: null }),
-        excerpt_ar: variant.summary || null,
-        body_ar: isEnglish ? "" : variant.body || subject,
+        excerpt_ar: isEnglish ? null : variant.summary || null,
+        body_ar: isEnglish ? arabicBody : variant.body || subject,
         ...(isEnglish ? { body_en: variant.body } : {}),
         seo_title_ar: isEnglish ? null : variant.meta_title || null,
         ...(isEnglish ? { seo_title_en: variant.meta_title } : {}),
@@ -503,6 +523,36 @@ export default function AdminAiPage() {
                         </>
                       ) : null}
                     </div>
+                    {variant?.locale === "en" ? (
+                      <div className="mt-3 grid gap-3 border-t border-line/70 pt-3">
+                        <Field
+                          label={ar ? "العنوان العربي (مطلوب)" : "Arabic title (required)"}
+                          error={errors.title_ar || errors.name_ar}
+                        >
+                          <input
+                            className="input"
+                            dir="rtl"
+                            value={draft.arabic_title}
+                            onChange={(event) => setDraft({ ...draft, arabic_title: event.target.value })}
+                          />
+                        </Field>
+                        <Field
+                          label={ar ? "المحتوى العربي" : "Arabic content"}
+                          error={errors.body_ar || errors.description_ar}
+                          hint={form.content_type === "post"
+                            ? ar ? "مطلوب للمقال؛ لا يُنسخ الإنجليزي إلى الحقول العربية." : "Required for posts; English is never copied into Arabic fields."
+                            : ar ? "اختياري لهذا النوع." : "Optional for this content type."}
+                        >
+                          <textarea
+                            className="textarea"
+                            dir="rtl"
+                            rows={4}
+                            value={draft.arabic_body}
+                            onChange={(event) => setDraft({ ...draft, arabic_body: event.target.value })}
+                          />
+                        </Field>
+                      </div>
+                    ) : null}
                     <button type="button" className="btn btn-primary btn-sm mt-3" onClick={saveDraft} disabled={savingDraft}>
                       {savingDraft ? (ar ? "جارٍ الحفظ…" : "Saving…") : ar ? "إنشاء المسودة الآن" : "Create draft now"}
                     </button>

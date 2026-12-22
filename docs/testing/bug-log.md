@@ -22,6 +22,22 @@
 | 16 | E2E يعطي 429 على القراءة العامة أثناء الجلسات الثقيلة | حد `public-read` 120/دقيقة + طلبات `/site` مكررة من metadata والـlayout | `PUBLIC_READ_RATE_LIMIT` (محليًا 600، الإنتاج 120) + `getSite` بـReact cache | 7/7 E2E، 0 أخطاء 429 |
 | 17 | صفحة CMS مسودة تعيد 200 مع واجهة 404 | وجود `loading.js` عام يبدأ البث قبل `notFound()` | إزالة loading العام + استدعاء `notFound()` من `generateMetadata` للـcatch-all | فحص curl: 404 + E2E |
 | 18 | اختبار Command Palette يفتح قبل اكتمال تحميل الهيكل | الضغط على `Ctrl+K` مباشرة بعد تغيير URL | انتظار ظهور العنوان/زر البحث ثم فتح اللوحة وملؤها | 7/7 E2E |
+| 19 | تحذير أمني متوسط في `league/commonmark` 2.10.15 | GHSA-3jp3-hwvj-8g9p: Markdown قد يستنزف الذاكرة | تحديث lock إلى 2.11.1 | `composer audit` بلا تحذيرات + 133 اختبار Laravel |
+| 20 | البريد غير الصالح يمنع متابعة الحجز بلا رسالة؛ أخطاء 422 الأخرى غير ظاهرة | مفاتيح `email` مقابل `customer_email` و`customer_name/phone` مقابل `name/phone`، والرسالة العامة في خطوة لاحقة | توحيد المفاتيح وربط الأخطاء بالحقول وإظهار الملخص في خطوة البيانات | Vitest للبريد و422 + E2E حجز حقيقي |
+| 21 | مواعيد يوم قديم قد تظهر بعد اختيار يوم جديد | لا حماية من استجابات availability خارج الترتيب | تسلسل request ID ومنع تحديث state من الاستجابات القديمة | Vitest deferred responses |
+| 22 | المحرّر يفتح مسارات محظورة وترسل الصفحة طلباتها قبل 403 | RBAC كان على الروابط وGates فقط، بلا حاجز مسار في الواجهة | خريطة صلاحيات في `AdminShell` وشاشة denied قبل `children` | E2E يثبت عدم إرسال أي طلب للقسم |
+| 23 | تحديث استفسار قد يكتب حالة/ملاحظات قديمة أثناء التحميل | زر التحديث مفعّل وطلبات التفاصيل بلا تسلسل | تعطيل الحفظ حتى اكتمال التفاصيل وإلغاء الاستجابات القديمة | E2E delayed A/B + PATCH payload |
+| 24 | فشل API يتحول إلى 404 للتفاصيل أو 200 للقوائم | معالجة كل `!result.ok` كأنه محتوى مفقود/ErrorPanel | `requireApiData`: 404 فقط `notFound`، وباقي الأخطاء Error Boundary | Unit tests + curl أثناء إيقاف API: 500 |
+| 25 | رابط Dashboard `?status=pending` لا يفلتر الحجوزات | الصفحة لا تقرأ query string | `useSearchParams` داخل Suspense وتطبيع الحالة | E2E select + outgoing API query |
+| 26 | الحجز اليدوي يتغير حسب منطقة جهاز المدير | `new Date(datetime-local)` يستخدم توقيت المتصفح | `hebronLocalToIso` مع Intl وDST | Vitest شتاء/صيف + build |
+| 27 | SEO الرئيسية وصورة OG لا يتبعان إعدادات الإدارة | dictionary overrides + إخفاء الوسائط وعدم إخراج images | قراءة `getSite` وإظهار `og_media` العام دون ID + metadata images | `PublicSiteTest` + فحص metadata |
+| 28 | هاتف الهيدر ثابت وروابط target/الفرع لا تتبع CMS | قيم hardcoded وخصائص غير ممررة | contact phone + target/rel + branch query + active filtering | E2E المسارات + build |
+| 29 | نقل أب تنقل خارج الهيدر يترك أبناء معزولين | التحقق يمنع nesting فقط ولا يفحص location عند وجود children | رفض 422 حتى نقل/حذف الأبناء | `AdminNavigationTest` |
+| 30 | Cancel في معرض الوسائط يحتفظ بالاختيار داخليًا | state مؤقت يستخدم خارج الحوار ولا يعاد عند الإغلاق | فتح من `value` وإعادة الضبط عند Cancel وعدم commit إلا Confirm | `AdminUi.test.jsx` |
+| 31 | تحذيرات وصول في الحوارات والحقول والترقيم والجداول | حوار بلا اسم/Focus، أخطاء غير مرتبطة، روابط معطلة تعمل بلوحة المفاتيح، أزرار متداخلة | Focus trap + ARIA + PaginationLink + إعادة هيكلة الفترات | Vitest + E2E + DOM |
+| 32 | تبديل اللغة يمسح نماذج الإدارة وقد يضيع إدخالًا عامًا | إعادة auth مع unmount للإدارة وreload بلا تحذير للعام | auth خلفي يحافظ على children + تأكيد discard للبيانات غير المحفوظة | E2E للحالتين |
+| 33 | ترويسات المتصفح الأساسية مفقودة و`X-Powered-By` ظاهر | لا إعداد headers في Next/Laravel | SecurityHeaders middleware + next.config + HSTS اختياري خلف HTTPS | E2E ترويسات + `PublicSiteTest` |
+| 34 | `AdminPageTest` يفشل حسب ساعة تشغيله | تجميد إنشاء الصفحة 09:00 قد يسبق timestamps البذر | وقت الاختبار `now()->addMinute()` بعد البذر | الاختبار المستهدف ثم 133/133 |
 
 ## قواعد وقائية
 - أي Render جديد يجب أن يسبق معالج `Throwable` العام.

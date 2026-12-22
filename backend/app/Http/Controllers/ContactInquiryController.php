@@ -7,6 +7,7 @@ use App\Support\ApiResponse;
 use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ContactInquiryController extends Controller
@@ -17,7 +18,7 @@ class ContactInquiryController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:100'],
             'phone' => ['required', 'string', 'max:25'],
             'email' => ['nullable', 'email', 'max:190'],
-            'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
+            'branch_id' => ['nullable', 'integer', Rule::exists('branches', 'id')->where('is_active', true)],
             'subject' => ['required', 'string', 'min:3', 'max:150'],
             'message' => ['required', 'string', 'min:10', 'max:2000'],
             'locale' => ['sometimes', 'in:ar,en'],

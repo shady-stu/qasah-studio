@@ -101,7 +101,7 @@ return [
                 'default_title_en' => ['type' => 'string', 'default' => 'Qasah Studio — Barbershop & Booking in Ramallah and Nablus', 'rules' => ['nullable', 'string', 'max:255'], 'public' => true],
                 'default_description_ar' => ['type' => 'text', 'default' => 'قصّة ستوديو: صالون حلاقة عصري في رام الله ونابلس. خدمات قصّ الشعر واللحية والباقات، مع حجز موعد إلكتروني سهل وسريع.', 'rules' => ['required', 'string', 'max:320'], 'public' => true],
                 'default_description_en' => ['type' => 'text', 'default' => 'Qasah Studio: a modern barbershop in Ramallah and Nablus offering haircuts, beard grooming, and packages with easy online booking.', 'rules' => ['nullable', 'string', 'max:320'], 'public' => true],
-                'og_media_id' => ['type' => 'media', 'default' => null, 'rules' => ['nullable', 'integer'], 'public' => false],
+                'og_media_id' => ['type' => 'media', 'default' => null, 'rules' => ['nullable', 'integer'], 'public' => true, 'public_key' => 'og_media'],
             ],
             'footer' => [
                 'about_ar' => ['type' => 'text', 'default' => 'قصّة ستوديو هو صالون حلاقة عصري في رام الله ونابلس، نجمع بين الحرفية الكلاسيكية واللمسة العصرية لنمنحك إطلالة تليق بقصّتك.', 'rules' => ['nullable', 'string', 'max:600'], 'public' => true],

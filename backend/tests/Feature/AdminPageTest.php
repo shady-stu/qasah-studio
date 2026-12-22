@@ -24,7 +24,9 @@ Test page body.',
 
     public function test_admin_can_create_list_show_update_and_delete_pages(): void
     {
-        $this->freezeLocal('2026-12-22 09:00:00');
+        // Seed timestamps use the real clock; keep the new page newer than the
+        // seeded system pages regardless of the time of day the suite runs.
+        $this->travelTo(\Carbon\CarbonImmutable::now()->addMinute());
         $this->actingAsAdmin();
 
         $create = $this->postJson('/api/v1/admin/pages', $this->payload())->assertCreated();

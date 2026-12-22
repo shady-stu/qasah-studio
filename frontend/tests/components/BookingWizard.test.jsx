@@ -1,8 +1,9 @@
 ﻿import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import BookingWizard from "@/components/booking/BookingWizard";
-import { apiClient } from "@/lib/api";
+import { apiClient, ApiError } from "@/lib/api";
+import { addDays, todayInHebron } from "@/lib/format";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -163,5 +164,130 @@ describe("BookingWizard", () => {
       screen.queryByRole("heading", { name: "راجع حجزك وأكّده" })
     ).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "بياناتك" })).toBeInTheDocument();
+  });
+
+  it("shows and associates an invalid-email error instead of silently blocking", async () => {
+    mockApi();
+    const user = userEvent.setup();
+    render(<BookingWizard branches={branches} locale="ar" preselect={{}} />);
+
+    await advanceToTimeStep(user);
+    await user.type(screen.getByLabelText(/الاسم الكامل/), "أحمد خليل");
+    await user.type(screen.getByLabelText(/رقم الجوال/), "0591234567");
+    await user.type(screen.getByLabelText(/البريد الإلكتروني/), "invalid-email");
+    await user.click(screen.getByRole("button", { name: "التالي" }));
+
+    const email = screen.getByLabelText(/البريد الإلكتروني/);
+    expect(email).toHaveAttribute("aria-invalid", "true");
+    expect(email).toHaveAttribute("aria-describedby", "bk-email-error");
+    expect(screen.getByText("تحقّق من الحقول المحدّدة.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "بياناتك" })).toBeInTheDocument();
+    expect(apiClient).not.toHaveBeenCalledWith("/bookings", expect.anything());
+  });
+
+  it("maps Laravel validation keys to visible fields on the details step", async () => {
+    mockApi();
+    const base = apiClient.getMockImplementation();
+    apiClient.mockImplementation((path, options = {}) => {
+      if (path === "/bookings" && options.method === "POST") {
+        return Promise.reject(new ApiError("Validation failed", 422, {
+          error: { code: "VALIDATION_ERROR" },
+          errors: {
+            customer_name: ["الاسم غير صالح."],
+            customer_phone: ["الهاتف غير صالح."],
+            customer_email: ["البريد غير صالح."],
+          },
+        }));
+      }
+      return base(path, options);
+    });
+    const user = userEvent.setup();
+    render(<BookingWizard branches={branches} locale="ar" preselect={{}} />);
+
+    await advanceToTimeStep(user);
+    await user.type(screen.getByLabelText(/الاسم الكامل/), "أحمد خليل");
+    await user.type(screen.getByLabelText(/رقم الجوال/), "0591234567");
+    await user.type(screen.getByLabelText(/البريد الإلكتروني/), "ahmad@example.com");
+    await user.click(screen.getByRole("button", { name: "التالي" }));
+    await user.click(await screen.findByRole("button", { name: "تأكيد الحجز" }));
+
+    expect(await screen.findByText("الاسم غير صالح.")).toBeInTheDocument();
+    expect(screen.getByText("الهاتف غير صالح.")).toBeInTheDocument();
+    expect(screen.getByText("البريد غير صالح.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "بياناتك" })).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("تحقّق من الحقول المحدّدة.");
+  });
+
+  it("ignores an older availability response that resolves after the selected day", async () => {
+    mockApi();
+    const base = apiClient.getMockImplementation();
+    const firstDate = todayInHebron();
+    const secondDate = addDays(firstDate, 1);
+    let resolveFirst;
+    let resolveSecond;
+    apiClient.mockImplementation((path, options = {}) => {
+      if (path.startsWith("/bookings/availability")) {
+        const date = new URLSearchParams(path.split("?")[1]).get("date");
+        if (date === firstDate) return new Promise((resolve) => { resolveFirst = resolve; });
+        if (date === secondDate) return new Promise((resolve) => { resolveSecond = resolve; });
+      }
+      return base(path, options);
+    });
+    const user = userEvent.setup();
+    render(<BookingWizard branches={branches} locale="ar" preselect={{}} />);
+
+    await user.click(screen.getByRole("button", { name: "التالي" }));
+    await user.click(await screen.findByRole("button", { name: /قصّة كلاسيكية/ }));
+    await user.click(screen.getByRole("button", { name: "التالي" }));
+    await user.click(await screen.findByRole("button", { name: "التالي" }));
+    await waitFor(() => expect(resolveFirst).toBeTypeOf("function"));
+
+    await user.click(screen.getByRole("button", { name: new RegExp(secondDate) }));
+    await waitFor(() => expect(resolveSecond).toBeTypeOf("function"));
+    const newer = {
+      data: {
+        ...availability.data,
+        business_date: secondDate,
+        slots: [{
+          ...availability.data.slots[0],
+          starts_at: `${secondDate}T09:00:00Z`,
+          starts_at_local: `${secondDate}T11:00:00+02:00`,
+        }],
+      },
+      meta: availability.meta,
+    };
+    await act(async () => {
+      resolveSecond(newer);
+      await Promise.resolve();
+    });
+    expect(await screen.findByRole("button", { name: "11:00" })).toBeInTheDocument();
+
+    await act(async () => {
+      resolveFirst(availability);
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("button", { name: "11:00" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "10:00" })).not.toBeInTheDocument();
+  });
+
+  it("loads a preselected service beyond the first API page", async () => {
+    mockApi();
+    const base = apiClient.getMockImplementation();
+    const target = { ...services[0], id: 99, slug: "late-service", name_ar: "خدمة الصفحة الثانية" };
+    apiClient.mockImplementation((path, options = {}) => {
+      if (path.startsWith("/services")) {
+        const page = Number(new URLSearchParams(path.split("?")[1]).get("page") || 1);
+        return Promise.resolve(page === 1
+          ? { data: Array.from({ length: 50 }, (_, index) => ({ ...services[0], id: index + 1, slug: `service-${index}` })), meta: { last_page: 2 } }
+          : { data: [target], meta: { last_page: 2 } });
+      }
+      return base(path, options);
+    });
+    const user = userEvent.setup();
+    render(<BookingWizard branches={branches} locale="ar" preselect={{ service: "late-service" }} />);
+
+    await user.click(screen.getByRole("button", { name: "التالي" }));
+    const choice = await screen.findByRole("button", { name: /خدمة الصفحة الثانية/ });
+    expect(choice).toHaveAttribute("aria-pressed", "true");
   });
 });

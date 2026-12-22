@@ -1,20 +1,23 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { cache } from "react";
 import Markdown from "@/components/ui/Markdown";
 import ServiceCard from "@/components/site/ServiceCard";
 import { BarberCard } from "@/components/site/StatusBadge";
 import { apiGet } from "@/lib/api";
+import { requireApiData } from "@/lib/api-result";
 import { dict } from "@/lib/dictionary";
 import { field, pick } from "@/lib/locale";
 import { getLocale } from "@/lib/locale-server";
 import { formatDuration, formatPrice } from "@/lib/format";
 
+const getService = cache((slug, locale) =>
+  apiGet(`/services/${encodeURIComponent(slug)}`, { locale })
+);
+
 export async function generateMetadata({ params }) {
   const locale = await getLocale();
   const { slug } = await params;
-  const result = await apiGet(`/services/${encodeURIComponent(slug)}`, { locale });
-  if (!result.ok || !result.data) return { title: dict(locale)["service.notFound"] };
-  const service = result.data;
+  const service = requireApiData(await getService(slug, locale), "service");
   const title =
     pick(locale, service.seo?.title_ar, service.seo?.title_en) ||
     field(service, "name", locale);
@@ -39,10 +42,7 @@ export default async function ServiceDetailPage({ params }) {
   const d = dict(locale);
   const { slug } = await params;
 
-  const result = await apiGet(`/services/${encodeURIComponent(slug)}`, { locale });
-  if (!result.ok || !result.data) notFound();
-
-  const service = result.data;
+  const service = requireApiData(await getService(slug, locale), "service");
   const name = field(service, "name", locale);
   const short = field(service, "short_description", locale);
   const description = field(service, "description", locale);

@@ -1,25 +1,14 @@
-import { notFound } from "next/navigation";
 import Markdown from "@/components/ui/Markdown";
-import { ErrorPanel, PageHero } from "@/components/site/Bits";
-import { apiGet } from "@/lib/api";
+import { PageHero } from "@/components/site/Bits";
+import { requireApiData } from "@/lib/api-result";
+import { getCmsPage } from "@/lib/cms";
 import { dict } from "@/lib/dictionary";
 import { field, pick } from "@/lib/locale";
 import { getLocale } from "@/lib/locale-server";
 import { formatDate } from "@/lib/format";
 
 export default async function PageView({ slug, locale, eyebrow = null }) {
-  const result = await apiGet(`/pages/${encodeURIComponent(slug)}`, { locale });
-
-  if (!result.ok) {
-    if (result.status === 404) notFound();
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-        <ErrorPanel locale={locale} retryHref={`/${slug}`} />
-      </div>
-    );
-  }
-
-  const page = result.data;
+  const page = requireApiData(await getCmsPage(slug, locale), "page");
   const d = dict(locale);
 
   return (

@@ -55,6 +55,7 @@ export default function Header({ site, locale, branches = [] }) {
     FALLBACK_NAV;
   const items = headerItems.length ? headerItems : FALLBACK_NAV;
   const brand = site?.settings?.brand;
+  const contact = site?.settings?.contact;
   const status = openStatus(branches[0]?.weekly_hours, locale);
 
   return (
@@ -77,13 +78,15 @@ export default function Header({ site, locale, branches = [] }) {
             ) : null}
             <span className="hidden truncate sm:inline">{dict(locale)["home.hero.trust"]}</span>
           </div>
-          <a
-            href="tel:+970590000001"
-            className="hidden font-bold text-gold hover:text-gold-soft sm:inline"
-            dir="ltr"
-          >
-            +970 59 000 0001
-          </a>
+          {contact?.phone ? (
+            <a
+              href={`tel:${contact.phone}`}
+              className="hidden font-bold text-gold hover:text-gold-soft sm:inline"
+              dir="ltr"
+            >
+              {contact.phone}
+            </a>
+          ) : null}
         </div>
       </div>
 
@@ -96,22 +99,26 @@ export default function Header({ site, locale, branches = [] }) {
               <div key={item.id ?? item.url} className="group relative">
                 <NavLink
                   href={item.url || "/"}
+                  target={item.target === "blank" ? "_blank" : undefined}
+                  rel={item.target === "blank" ? "noopener noreferrer" : undefined}
                   className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-paper/85 transition hover:bg-white/10 hover:text-white"
                 >
                   {field(item, "label", locale)}
-                  {item.children?.length ? (
+                  {item.children?.some((child) => child.is_active !== false) ? (
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                     </svg>
                   ) : null}
                 </NavLink>
-                {item.children?.length ? (
+                {item.children?.some((child) => child.is_active !== false) ? (
                   <div className="invisible absolute start-0 top-full z-50 w-56 translate-y-1 pt-2 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
                     <div className="overflow-hidden rounded-xl border border-line bg-[#fcf9f1] p-1.5 text-ink shadow-lift">
-                      {item.children.map((child) => (
+                      {item.children.filter((child) => child.is_active !== false).map((child) => (
                         <NavLink
                           key={child.id ?? child.url}
                           href={child.url || "/"}
+                          target={child.target === "blank" ? "_blank" : undefined}
+                          rel={child.target === "blank" ? "noopener noreferrer" : undefined}
                           className="block rounded-lg px-3 py-2 text-sm font-medium text-ink-soft transition hover:bg-paper-2 hover:text-olive-900"
                         >
                           {field(child, "label", locale)}
@@ -151,14 +158,18 @@ export default function Header({ site, locale, branches = [] }) {
                   <div key={item.id ?? item.url}>
                     <NavLink
                       href={item.url || "/"}
+                  target={item.target === "blank" ? "_blank" : undefined}
+                  rel={item.target === "blank" ? "noopener noreferrer" : undefined}
                       className="block rounded-lg px-3 py-2 text-sm font-semibold text-olive-900 transition hover:bg-paper-2"
                     >
                       {field(item, "label", locale)}
                     </NavLink>
-                    {item.children?.map((child) => (
+                    {item.children?.filter((child) => child.is_active !== false).map((child) => (
                       <NavLink
                         key={child.id ?? child.url}
                         href={child.url || "/"}
+                          target={child.target === "blank" ? "_blank" : undefined}
+                          rel={child.target === "blank" ? "noopener noreferrer" : undefined}
                         className="block rounded-lg px-6 py-1.5 text-sm text-ink-soft transition hover:bg-paper-2"
                       >
                         {field(child, "label", locale)}

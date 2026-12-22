@@ -36,8 +36,10 @@ export default function AdminLoginPage() {
       router.replace("/admin");
       router.refresh();
     } catch (err) {
-      if (err instanceof ApiError && err.status === 422) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 422)) {
         setError(ar ? "تحقّق من البريد وكلمة المرور." : "Check your email and password.");
+      } else if (err instanceof ApiError && err.status === 403) {
+        setError(err.message || (ar ? "الحساب موقوف." : "This account is disabled."));
       } else if (err instanceof ApiError && err.status === 429) {
         setError(
           ar
@@ -45,7 +47,7 @@ export default function AdminLoginPage() {
             : "Too many attempts. Wait a minute and try again."
         );
       } else {
-        setError(ar ? "بيانات الدخول غير صحيحة." : "Invalid credentials.");
+        setError(ar ? "تعذّر الاتصال بالخادم. حاول مجدداً." : "Could not reach the server. Try again.");
       }
     } finally {
       setSubmitting(false);
@@ -109,7 +111,7 @@ export default function AdminLoginPage() {
           </div>
 
           {error ? (
-            <p className="mt-4 rounded-xl border border-vermilion/40 bg-vermilion-soft/50 px-4 py-3 text-sm font-semibold text-vermilion-dark">
+            <p role="alert" className="mt-4 rounded-xl border border-vermilion/40 bg-vermilion-soft/50 px-4 py-3 text-sm font-semibold text-vermilion-dark">
               {error}
             </p>
           ) : null}

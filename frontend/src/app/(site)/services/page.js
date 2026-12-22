@@ -1,7 +1,10 @@
 import Link from "next/link";
 import ServiceCard from "@/components/site/ServiceCard";
-import { ErrorPanel, EmptyPanel, PageHero } from "@/components/site/Bits";
+import PaginationLink from "@/components/site/PaginationLink";
+import { EmptyPanel, PageHero } from "@/components/site/Bits";
+import { Stagger } from "@/components/ui/Reveal";
 import { apiGet } from "@/lib/api";
+import { requireApiData } from "@/lib/api-result";
 import { dict, translate } from "@/lib/dictionary";
 import { field } from "@/lib/locale";
 import { getLocale } from "@/lib/locale-server";
@@ -53,7 +56,7 @@ export default async function ServicesPage({ searchParams }) {
     apiGet("/categories?type=service", { locale }),
   ]);
 
-  const services = servicesResult.ok ? servicesResult.data || [] : [];
+  const services = requireApiData(servicesResult, "services");
   const meta = servicesResult.meta || {};
   const categories = categoriesResult.ok ? categoriesResult.data || [] : [];
   const lastPage = Math.max(1, Number(meta.last_page || 1));
@@ -117,9 +120,7 @@ export default async function ServicesPage({ searchParams }) {
           </form>
         </div>
 
-        {!servicesResult.ok ? (
-          <ErrorPanel locale={locale} retryHref="/services" />
-        ) : services.length === 0 ? (
+        {services.length === 0 ? (
           <EmptyPanel
             locale={locale}
             message={
@@ -146,25 +147,26 @@ export default async function ServicesPage({ searchParams }) {
                 </span>
               ) : null}
             </p>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {services.map((service) => (
-                <ServiceCard key={service.id} service={service} locale={locale} />
-              ))}
-            </div>
+            <Stagger baseDelay={60} step={60}>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {services.map((service) => (
+                  <ServiceCard key={service.id} service={service} locale={locale} />
+                ))}
+              </div>
+            </Stagger>
 
             {lastPage > 1 ? (
               <nav
                 className="mt-10 flex flex-wrap items-center justify-center gap-2"
                 aria-label={locale === "ar" ? "ترقيم الصفحات" : "Pagination"}
               >
-                <Link
+                <PaginationLink
                   href={hrefFor({ q, category, page: page - 1 })}
-                  className={`btn btn-ghost btn-sm ${page <= 1 ? "pointer-events-none opacity-40" : ""}`}
-                  aria-disabled={page <= 1}
-                  scroll={false}
+                  className="btn btn-ghost btn-sm"
+                  disabled={page <= 1}
                 >
                   {d["common.previous"]}
-                </Link>
+                </PaginationLink>
                 {pageNumbers(page, lastPage).map((number) => (
                   <Link
                     key={number}
@@ -180,14 +182,13 @@ export default async function ServicesPage({ searchParams }) {
                     {number}
                   </Link>
                 ))}
-                <Link
+                <PaginationLink
                   href={hrefFor({ q, category, page: page + 1 })}
-                  className={`btn btn-ghost btn-sm ${page >= lastPage ? "pointer-events-none opacity-40" : ""}`}
-                  aria-disabled={page >= lastPage}
-                  scroll={false}
+                  className="btn btn-ghost btn-sm"
+                  disabled={page >= lastPage}
                 >
                   {d["common.next"]}
-                </Link>
+                </PaginationLink>
               </nav>
             ) : null}
           </>

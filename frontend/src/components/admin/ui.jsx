@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Children,
   cloneElement,
   createContext,
   isValidElement,
@@ -8,6 +9,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useRef,
   useState,
 } from "react";
 import { apiClient } from "@/lib/api";
@@ -92,7 +94,7 @@ export function Notice({ kind = "success", children, onClose = null }) {
       ? "border-vermilion/40 bg-vermilion-soft/50 text-vermilion-dark"
       : "border-olive-300 bg-olive-100 text-olive-900";
   return (
-    <div className={`notice-in mb-5 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-semibold ${styles}`}>
+    <div role={kind === "error" ? "alert" : "status"} className={`notice-in mb-5 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-semibold ${styles}`}>
       <span>{children}</span>
       {onClose ? (
         <button type="button" onClick={onClose} aria-label="close" className="opacity-70 hover:opacity-100">
@@ -195,18 +197,61 @@ export function Pagination({ meta, onPage, locale }) {
 }
 
 export function Modal({ open, title, onClose, children, footer = null, wide = false }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+  const closeRef = useRef(onClose);
+  const previousFocus = useRef(null);
+
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
-    function onKey(event) {
-      if (event.key === "Escape") onClose?.();
-    }
-    document.addEventListener("keydown", onKey);
+    previousFocus.current = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
+    const focusableSelector =
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusTimer = window.setTimeout(() => {
+      dialogRef.current?.querySelector(focusableSelector)?.focus();
+    }, 0);
+
+    function onKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeRef.current?.();
+        return;
+      }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = [...dialogRef.current.querySelectorAll(focusableSelector)].filter(
+        (element) => element.getClientRects().length > 0
+      );
+      if (!focusable.length) {
+        event.preventDefault();
+        dialogRef.current.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKey);
     return () => {
+      window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      previousFocus.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -219,15 +264,18 @@ export function Modal({ open, title, onClose, children, footer = null, wide = fa
         onClick={onClose}
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-line bg-[#fdfaf2] shadow-lift ${
           wide ? "max-w-4xl" : "max-w-xl"
         }`}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-[#fdfaf2]/95 px-5 py-3 backdrop-blur">
-          <h2 className="display text-lg text-olive-950">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-full p-1.5 text-ink-soft hover:bg-paper-2">
+          <h2 id={titleId} className="display text-lg text-olive-950">{title}</h2>
+          <button type="button" aria-label="Close dialog" onClick={onClose} className="rounded-full p-1.5 text-ink-soft hover:bg-paper-2">
             <Icon name="close" />
           </button>
         </div>
@@ -244,7 +292,7 @@ export function Modal({ open, title, onClose, children, footer = null, wide = fa
 
 export function Field({ label, error, hint, children, className = "" }) {
   const generatedId = useId();
-  const items = Array.isArray(children) ? children : [children];
+  const items = Children.toArray(children);
   const control = items.find(
     (child) =>
       isValidElement(child) &&
@@ -271,10 +319,11 @@ export function Field({ label, error, hint, children, className = "" }) {
             {label}
           </label>
         ) : null}
-        {items.map((child, index) =>
+        {items.map((child) =>
           child === control
             ? cloneElement(control, {
                 id,
+                "aria-invalid": message ? true : undefined,
                 ...(describedBy ? { "aria-describedby": describedBy } : {}),
               })
             : child
@@ -478,10 +527,20 @@ export function MultiMediaPicker({ value = [], onChange, locale, label }) {
     );
   }
 
+  function openPicker() {
+    setSelected(value || []);
+    setOpen(true);
+  }
+
+  function closePicker() {
+    setSelected(value || []);
+    setOpen(false);
+  }
+
   return (
     <Field label={label}>
       <div className="flex flex-wrap gap-2">
-        {selected.map((id) => {
+        {(value || []).map((id) => {
           const media = items.find((item) => item.id === id);
           return (
             <span key={id} className="relative">
@@ -492,18 +551,20 @@ export function MultiMediaPicker({ value = [], onChange, locale, label }) {
         <button
           type="button"
           className="grid h-14 w-14 place-items-center rounded-lg border border-dashed border-line text-ink-soft hover:border-olive-500"
-          onClick={() => setOpen(true)}
+          aria-label={locale === "ar" ? "إضافة صور" : "Add images"}
+          onClick={openPicker}
         >
           <Icon name="plus" size={18} />
         </button>
       </div>
 
-      <Modal open={open} title={locale === "ar" ? "اختيار صور المعرض" : "Choose gallery images"} onClose={() => setOpen(false)} wide>
+      <Modal open={open} title={locale === "ar" ? "اختيار صور المعرض" : "Choose gallery images"} onClose={closePicker} wide>
         <div className="grid max-h-[60vh] grid-cols-3 gap-3 overflow-y-auto sm:grid-cols-5">
           {items.map((item) => (
             <button
               key={item.id}
               type="button"
+              aria-pressed={selected.includes(item.id)}
               onClick={() => toggle(item.id)}
               className={`relative overflow-hidden rounded-xl border-2 ${
                 selected.includes(item.id) ? "border-vermilion" : "border-transparent"
@@ -511,7 +572,7 @@ export function MultiMediaPicker({ value = [], onChange, locale, label }) {
             >
               <img src={item.url} alt={item.original_name} className="h-24 w-full object-cover" loading="lazy" />
               {selected.includes(item.id) ? (
-                <span className="absolute end-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-vermilion text-[0.6rem] text-white">
+                <span aria-hidden="true" className="absolute end-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-vermilion text-[0.6rem] text-white">
                   ✓
                 </span>
               ) : null}
@@ -519,7 +580,7 @@ export function MultiMediaPicker({ value = [], onChange, locale, label }) {
           ))}
         </div>
         <div className="mt-4 flex justify-end gap-2">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={closePicker}>
             {dict(locale)["common.cancel"]}
           </button>
           <button

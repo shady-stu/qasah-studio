@@ -5,6 +5,8 @@ import { apiClient, ApiError } from "@/lib/api";
 import { dict } from "@/lib/dictionary";
 import { field } from "@/lib/locale";
 
+const PHONE_RE = /^(?:\+970|00970|0)?5[69]\d{7}$/;
+
 export default function ContactForm({ branches = [], locale = "ar" }) {
   const d = dict(locale);
   const [form, setForm] = useState({
@@ -27,9 +29,28 @@ export default function ContactForm({ branches = [], locale = "ar" }) {
 
   async function submit(event) {
     event.preventDefault();
-    setSubmitting(true);
+    if (submitting) return;
+
+    const nextErrors = {};
+    const name = form.name.trim();
+    const phone = form.phone.trim();
+    const email = form.email.trim();
+    const subject = form.subject.trim();
+    const message = form.message.trim();
+    if (name.length < 2) nextErrors.name = name ? d["book.errors.validation"] : d["admin.form.required"];
+    if (!PHONE_RE.test(phone)) nextErrors.phone = phone ? d["book.errors.validation"] : d["admin.form.required"];
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) nextErrors.email = d["book.errors.validation"];
+    if (subject.length < 3) nextErrors.subject = subject ? d["book.errors.validation"] : d["admin.form.required"];
+    if (message.length < 10) nextErrors.message = message ? d["book.errors.validation"] : d["admin.form.required"];
+
+    setErrors(nextErrors);
     setError(null);
-    setErrors({});
+    if (Object.keys(nextErrors).length) {
+      setError(d["book.errors.validation"]);
+      return;
+    }
+
+    setSubmitting(true);
     try {
       await apiClient("/contact-inquiries", {
         method: "POST",
@@ -75,7 +96,7 @@ export default function ContactForm({ branches = [], locale = "ar" }) {
 
   if (sent) {
     return (
-      <div className="card p-8 text-center">
+      <div className="card p-8 text-center" role="status" aria-live="polite">
         <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-olive-100 text-2xl text-olive-800">
           ✓
         </span>
@@ -92,7 +113,12 @@ export default function ContactForm({ branches = [], locale = "ar" }) {
   }
 
   return (
-    <form onSubmit={submit} className="card p-6">
+    <form
+      onSubmit={submit}
+      className="card p-6"
+      noValidate
+      data-contact-dirty={["name", "phone", "email", "subject", "message"].some((key) => form[key].trim())}
+    >
       <h2 className="display text-xl text-olive-950">{d["contact.form.title"]}</h2>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -105,9 +131,14 @@ export default function ContactForm({ branches = [], locale = "ar" }) {
             className="input"
             value={form.name}
             autoComplete="name"
+            required
+            minLength={2}
+            maxLength={100}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "ct-name-error" : undefined}
             onChange={(event) => update("name", event.target.value)}
           />
-          {errors.name ? <p className="field-error">{String(errors.name)}</p> : null}
+          {errors.name ? <p id="ct-name-error" className="field-error">{String(errors.name)}</p> : null}
         </div>
 
         <div>
@@ -121,10 +152,14 @@ export default function ContactForm({ branches = [], locale = "ar" }) {
             inputMode="tel"
             dir="ltr"
             autoComplete="tel"
+            required
+            maxLength={25}
+            aria-invalid={Boolean(errors.phone)}
+            aria-describedby={errors.phone ? "ct-phone-error" : undefined}
             onChange={(event) => update("phone", event.target.value)}
             placeholder="0591234567"
           />
-          {errors.phone ? <p className="field-error">{String(errors.phone)}</p> : null}
+          {errors.phone ? <p id="ct-phone-error" className="field-error">{String(errors.phone)}</p> : null}
         </div>
 
         <div>
@@ -137,10 +172,13 @@ export default function ContactForm({ branches = [], locale = "ar" }) {
             type="email"
             dir="ltr"
             autoComplete="email"
+            maxLength={190}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "ct-email-error" : undefined}
             value={form.email}
             onChange={(event) => update("email", event.target.value)}
           />
-          {errors.email ? <p className="field-error">{String(errors.email)}</p> : null}
+          {errors.email ? <p id="ct-email-error" className="field-error">{String(errors.email)}</p> : null}
         </div>
 
         <div>
@@ -170,9 +208,14 @@ export default function ContactForm({ branches = [], locale = "ar" }) {
             id="ct-subject"
             className="input"
             value={form.subject}
+            required
+            minLength={3}
+            maxLength={150}
+            aria-invalid={Boolean(errors.subject)}
+            aria-describedby={errors.subject ? "ct-subject-error" : undefined}
             onChange={(event) => update("subject", event.target.value)}
           />
-          {errors.subject ? <p className="field-error">{String(errors.subject)}</p> : null}
+          {errors.subject ? <p id="ct-subject-error" className="field-error">{String(errors.subject)}</p> : null}
         </div>
 
         <div className="sm:col-span-2">
@@ -184,9 +227,14 @@ export default function ContactForm({ branches = [], locale = "ar" }) {
             className="textarea"
             rows={5}
             value={form.message}
+            required
+            minLength={10}
+            maxLength={2000}
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={errors.message ? "ct-message-error" : undefined}
             onChange={(event) => update("message", event.target.value)}
           />
-          {errors.message ? <p className="field-error">{String(errors.message)}</p> : null}
+          {errors.message ? <p id="ct-message-error" className="field-error">{String(errors.message)}</p> : null}
         </div>
 
         {/* Honeypot: hidden from people, tempting for bots. */}
@@ -203,7 +251,7 @@ export default function ContactForm({ branches = [], locale = "ar" }) {
       </div>
 
       {error ? (
-        <p className="mt-4 rounded-xl border border-vermilion/40 bg-vermilion-soft/50 px-4 py-3 text-sm font-semibold text-vermilion-dark">
+        <p role="alert" className="mt-4 rounded-xl border border-vermilion/40 bg-vermilion-soft/50 px-4 py-3 text-sm font-semibold text-vermilion-dark">
           {error}
         </p>
       ) : null}

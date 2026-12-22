@@ -1,7 +1,10 @@
 import Link from "next/link";
 import PostCard from "@/components/site/PostCard";
-import { EmptyPanel, ErrorPanel, PageHero } from "@/components/site/Bits";
+import PaginationLink from "@/components/site/PaginationLink";
+import { EmptyPanel, PageHero } from "@/components/site/Bits";
+import { Stagger } from "@/components/ui/Reveal";
 import { apiGet } from "@/lib/api";
+import { requireApiData } from "@/lib/api-result";
 import { dict, translate } from "@/lib/dictionary";
 import { field } from "@/lib/locale";
 import { getLocale } from "@/lib/locale-server";
@@ -53,7 +56,7 @@ export default async function BlogPage({ searchParams }) {
     apiGet("/categories?type=post", { locale }),
   ]);
 
-  const posts = postsResult.ok ? postsResult.data || [] : [];
+  const posts = requireApiData(postsResult, "posts");
   const meta = postsResult.meta || {};
   const categories = categoriesResult.ok ? categoriesResult.data || [] : [];
   const lastPage = Math.max(1, Number(meta.last_page || 1));
@@ -115,9 +118,7 @@ export default async function BlogPage({ searchParams }) {
           </form>
         </div>
 
-        {!postsResult.ok ? (
-          <ErrorPanel locale={locale} retryHref="/blog" />
-        ) : posts.length === 0 ? (
+        {posts.length === 0 ? (
           <EmptyPanel
             locale={locale}
             message={
@@ -153,11 +154,13 @@ export default async function BlogPage({ searchParams }) {
             ) : null}
 
             {(featured ? rest.slice(2) : rest).length ? (
-              <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 ${featured ? "mt-10" : ""}`}>
-                {(featured ? rest.slice(2) : rest).map((post) => (
-                  <PostCard key={post.id} post={post} locale={locale} />
-                ))}
-              </div>
+              <Stagger baseDelay={60} step={60}>
+                <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 ${featured ? "mt-10" : ""}`}>
+                  {(featured ? rest.slice(2) : rest).map((post) => (
+                    <PostCard key={post.id} post={post} locale={locale} />
+                  ))}
+                </div>
+              </Stagger>
             ) : null}
 
             {lastPage > 1 ? (
@@ -165,14 +168,13 @@ export default async function BlogPage({ searchParams }) {
                 className="mt-10 flex flex-wrap items-center justify-center gap-2"
                 aria-label={locale === "ar" ? "ترقيم الصفحات" : "Pagination"}
               >
-                <Link
+                <PaginationLink
                   href={hrefFor({ q, category, page: page - 1 })}
-                  className={`btn btn-ghost btn-sm ${page <= 1 ? "pointer-events-none opacity-40" : ""}`}
-                  aria-disabled={page <= 1}
-                  scroll={false}
+                  className="btn btn-ghost btn-sm"
+                  disabled={page <= 1}
                 >
                   {d["common.previous"]}
-                </Link>
+                </PaginationLink>
                 {pageNumbers(page, lastPage).map((number) => (
                   <Link
                     key={number}
@@ -188,14 +190,13 @@ export default async function BlogPage({ searchParams }) {
                     {number}
                   </Link>
                 ))}
-                <Link
+                <PaginationLink
                   href={hrefFor({ q, category, page: page + 1 })}
-                  className={`btn btn-ghost btn-sm ${page >= lastPage ? "pointer-events-none opacity-40" : ""}`}
-                  aria-disabled={page >= lastPage}
-                  scroll={false}
+                  className="btn btn-ghost btn-sm"
+                  disabled={page >= lastPage}
                 >
                   {d["common.next"]}
-                </Link>
+                </PaginationLink>
               </nav>
             ) : null}
           </>
