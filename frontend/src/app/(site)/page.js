@@ -18,21 +18,21 @@ import { getLocale } from "@/lib/locale-server";
 import { getSite } from "@/lib/site";
 import { formatDuration, formatNumber, formatPrice } from "@/lib/format";
 
-// صور من الإنترنت (Unsplash) - رجال فقط، لا نساء
+// صور محلية للرجال فقط - تظهر فوراً بدون الاعتماد على روابط خارجية
 const MEN_IMAGES = {
-  hero: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80", // رجل أنيق بقصة شعر
-  service1: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=600&q=80", // حلاقة رجالية
-  service2: "https://images.unsplash.com/photo-1597703379938-0525f4f5a98f?w=600&q=80", // عناية باللحية
-  service3: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&q=80", // رجل أنيق
-  service4: "https://images.unsplash.com/photo-1570173692319-c02a6bea74fc?w=600&q=80", // قصة شعر قصيرة
-  package1: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80", // باقة رجل
-  package2: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=600&q=80", // باقة men
-  review1: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80", // رجل مراجعة
-  review2: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=400&q=80", // رجل مراجعة 2
-  review3: "https://images.unsplash.com/photo-1597703379938-0525f4f5a98f?w=400&q=80", // رجل مراجعة 3
-  blog1: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80", // مدونة men
-  blog2: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=600&q=80", // مدونة men 2
-  blog3: "https://images.unsplash.com/photo-1597703379938-0525f4f5a98f?w=600&q=80", // مدونة men 3
+  hero: "/images/men/hero.svg",
+  service1: "/images/men/hero.svg",
+  service2: "/images/men/hero.svg",
+  service3: "/images/men/hero.svg",
+  service4: "/images/men/hero.svg",
+  package1: "/images/men/hero.svg",
+  package2: "/images/men/hero.svg",
+  review1: "/images/men/hero.svg",
+  review2: "/images/men/hero.svg",
+  review3: "/images/men/hero.svg",
+  blog1: "/images/men/hero.svg",
+  blog2: "/images/men/hero.svg",
+  blog3: "/images/men/hero.svg",
 };
 
 export async function generateMetadata() {
