@@ -18,21 +18,21 @@ import { getLocale } from "@/lib/locale-server";
 import { getSite } from "@/lib/site";
 import { formatDuration, formatNumber, formatPrice } from "@/lib/format";
 
-// صور من الإنترنت (Unsplash) - نساء فقط، لا رجال
-const WOMEN_IMAGES = {
-  hero: "https://images.unsplash.com/photo-1522337360788-33b312e9677d?w=1200&q=80", // امرأة أنيقة بقصة شعر
-  service1: "https://images.unsplash.com/photo-1556228578-0d85b51e8e86?w=600&q=80", // قصّة شعر نسائية
-  service2: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&q=80", // عناية بالشعر
-  service3: "https://images.unsplash.com/photo-1488897868310-e789927c704a?w=600&q=80", // مكياج نسائي
-  service4: "https://images.unsplash.com/photo-1570173692319-c02a6bea74fc?w=600&q=80", // عناية بالبشرة女子
-  package1: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&q=80", // باقة عروس
-  package2: "https://images.unsplash.com/photo-1522337360788-33b312e9677d?w=600&q=80", // باقة women
-  review1: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80", // امرأة مراجعة
-  review2: "https://images.unsplash.com/photo-1488897868310-e789927c704a?w=400&q=80", // امرأة مراجعة 2
-  review3: "https://images.unsplash.com/photo-1570173692319-c02a6bea74fc?w=400&q=80", // امرأة مراجعة 3
-  blog1: "https://images.unsplash.com/photo-1522337360788-33b312e9677d?w=600&q=80", // مدونة women
-  blog2: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&q=80", // مدونة women 2
-  blog3: "https://images.unsplash.com/photo-1556228578-0d85b51e8e86?w=600&q=80", // مدونة women 3
+// صور من الإنترنت (Unsplash) - رجال فقط، لا نساء
+const MEN_IMAGES = {
+  hero: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80", // رجل أنيق بقصة شعر
+  service1: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=600&q=80", // حلاقة رجالية
+  service2: "https://images.unsplash.com/photo-1597703379938-0525f4f5a98f?w=600&q=80", // عناية باللحية
+  service3: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&q=80", // رجل أنيق
+  service4: "https://images.unsplash.com/photo-1570173692319-c02a6bea74fc?w=600&q=80", // قصة شعر قصيرة
+  package1: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80", // باقة رجل
+  package2: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=600&q=80", // باقة men
+  review1: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80", // رجل مراجعة
+  review2: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=400&q=80", // رجل مراجعة 2
+  review3: "https://images.unsplash.com/photo-1597703379938-0525f4f5a98f?w=400&q=80", // رجل مراجعة 3
+  blog1: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80", // مدونة men
+  blog2: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=600&q=80", // مدونة men 2
+  blog3: "https://images.unsplash.com/photo-1597703379938-0525f4f5a98f?w=600&q=80", // مدونة men 3
 };
 
 export async function generateMetadata() {
@@ -68,20 +68,19 @@ function Stat({ value, label, suffix = "" }) {
   );
 }
 
-/** بطاقة خدمة محسّنة بتأثيرات أقوى وصورة من الإنترنت للنساء فقط */
+/** بطاقة خدمة محسّنة بصور للرجال فقط */
 function RichServiceCard({ service, locale, image }) {
   const d = dict(locale);
   const name = field(service, "name", locale);
   const description = field(service, "short_description", locale);
   const typeLabel = d[`service.type.${service.type}`] || d["service.type.service"];
-  const imgUrl = image || service.featured_media?.url || WOMEN_IMAGES.service1;
+  const imgUrl = image || service.featured_media?.url || MEN_IMAGES.service1;
 
   return (
     <Link
       href={`/services/${service.slug}`}
       className="group relative flex flex-col overflow-hidden rounded-[24px] border border-line/60 bg-white shadow-card transition-all duration-500 hover:shadow-[0_25px_50px_-12px_rgba(20,23,15,0.25)] hover:-translate-y-[8px] press-shrink"
     >
-      {/* تدرج لوني متحرك في الخلفية */}
       <div
         className="absolute inset-0 bg-gradient-to-tr from-gold/20 to-vermilion/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
       />
@@ -135,12 +134,12 @@ function RichServiceCard({ service, locale, image }) {
   );
 }
 
-/** بطاقة حزمة محسّنة بصور للنساء فقط */
+/** بطاقة حزمة بصور للرجال فقط */
 function RichPackageCard({ pkg, locale }) {
   const d = dict(locale);
   const name = field(pkg, "name", locale);
   const description = field(pkg, "short_description", locale);
-  const imgUrl = pkg.featured_media?.url || WOMEN_IMAGES.package1;
+  const imgUrl = pkg.featured_media?.url || MEN_IMAGES.package1;
 
   return (
     <Link
@@ -226,7 +225,6 @@ export default async function HomePage() {
 
       {hero.is_active !== false ? (
         <section className="relative overflow-hidden border-b border-line/70 bg-[#f7f2e6]">
-          {/* تدرجات لونية متحركة في الخلفية */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-60 -left-20 h-[700px] w-[700px] rounded-full bg-gold/8 blur-[120px] sm:h-[800px] sm:w-[800px] animate-pulse"
@@ -296,8 +294,8 @@ export default async function HomePage() {
                       <span className="display text-5xl text-paper">ق</span>
                     </div>
                     <img
-                      src={WOMEN_IMAGES.hero}
-                      alt="امرأة أنيقة بقصة شعر"
+                      src={MEN_IMAGES.hero}
+                      alt="رجل أنيق بقصة شعر"
                       className="h-[280px] w-full object-cover rounded-[20px] shadow-xl border border-white/20"
                       loading="lazy"
                     />
@@ -337,7 +335,7 @@ export default async function HomePage() {
 
       <Marquee locale={locale} />
 
-      {/* قسم الخدمات بتأثيرات أقوى وصور للنساء */}
+      {/* قسم الخدمات بصور للرجال */}
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-28">
         <Reveal>
           <SectionHeading
@@ -354,13 +352,13 @@ export default async function HomePage() {
         <Stagger baseDelay={40} step={60}>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {(home.top_services || []).map((service, idx) => (
-              <RichServiceCard key={service.id} service={service} locale={locale} image={WOMEN_IMAGES[`service${idx + 1}`] || WOMEN_IMAGES.service1} />
+              <RichServiceCard key={service.id} service={service} locale={locale} image={MEN_IMAGES[`service${idx + 1}`] || MEN_IMAGES.service1} />
             ))}
           </div>
         </Stagger>
       </section>
 
-      {/* قسم الباقات بتأثيرات داكنة وصور للنساء */}
+      {/* قسم الباقات بصور للرجال */}
       {(home.featured_packages || []).length ? (
         <section className="relative overflow-hidden bg-olive-950 py-24 text-paper sm:py-28">
           <div
@@ -391,7 +389,7 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* قسم لماذا نحن - بطاقات بتأثير hover أقوى */}
+      {/* قسم لماذا نحن */}
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-28">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
           <div>
@@ -430,7 +428,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* الفروع ببطاقات محسّنة */}
+      {/* الفروع */}
       {branches.length ? (
         <section className="border-y border-line/70 bg-[#f8f3e8] py-24 sm:py-28">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -461,7 +459,7 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* قسم المراجعات بصور للنساء فقط */}
+      {/* المراجعات بصور للرجال */}
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-28">
         <Reveal>
           <SectionHeading
@@ -488,7 +486,7 @@ export default async function HomePage() {
                 </blockquote>
                 <figcaption className="mt-6 flex items-center gap-4">
                   <img
-                    src={WOMEN_IMAGES[`review${index}`]}
+                    src={MEN_IMAGES[`review${index}`]}
                     alt={d[`home.reviews.${index}.author`]}
                     className="w-12 h-12 rounded-full object-cover border-2 border-gold/20 shadow-sm"
                     loading="lazy"
@@ -498,7 +496,7 @@ export default async function HomePage() {
                       {d[`home.reviews.${index}.author`]}
                     </div>
                     <div className="text-[0.62rem] text-ink-soft/60">
-                      {pick(locale, " زبونة", "Client")}
+                      {pick(locale, " زبون", "Client")}
                     </div>
                   </div>
                 </figcaption>
@@ -508,7 +506,7 @@ export default async function HomePage() {
         </Stagger>
       </section>
 
-      {/* مقالات المدونة بصور للنساء */}
+      {/* المدونة بصور للرجال */}
       {(home.latest_posts || []).length ? (
         <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-28">
           <Reveal>
@@ -526,14 +524,14 @@ export default async function HomePage() {
           <Stagger baseDelay={40} step={50}>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {home.latest_posts.map((post, idx) => (
-                <PostCard key={post.id} post={post} locale={locale} image={WOMEN_IMAGES[`blog${idx + 1}`] || WOMEN_IMAGES.blog1} />
+                <PostCard key={post.id} post={post} locale={locale} image={MEN_IMAGES[`blog${idx + 1}`] || MEN_IMAGES.blog1} />
               ))}
             </div>
           </Stagger>
         </section>
       ) : null}
 
-      {/* CTA نهائي جذاب */}
+      {/* CTA نهائي */}
       <section className="mx-auto max-w-6xl px-4 py-28 sm:px-6 sm:py-32">
         <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-olive-900 to-vermilion/90 px-6 py-16 text-center text-white sm:px-12 sm:py-24">
           <div
