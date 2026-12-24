@@ -160,6 +160,20 @@ await scene("blog", async () => {
   await slowScroll(5, 2600);
 });
 
+// ── Reviews (guest submits pending review) ────────────────────
+await scene("reviews", async () => {
+  await page.goto(BASE + "/services/classic-haircut", { waitUntil: "networkidle" });
+  const form = page.getByTestId("review-form");
+  await form.scrollIntoViewIfNeeded();
+  await caption("تقييمات الزبائن: إرسال كضيف بحالة «قيد المراجعة» ولا يُنشر إلا بعد اعتماد المحرّر");
+  await form.getByLabel(/اسمك/).fill("E2E Demo Reviewer");
+  await form.getByRole("radio", { name: "5/5" }).click();
+  await form.getByLabel(/رأيك في الخدمة/).fill("تجربة ممتازة من أول الزيارة حتى الخروج، أنصح بهم وبشدة.");
+  await form.getByRole("button", { name: "إرسال التقييم", exact: true }).click();
+  await page.getByText("شكراً! وصل تقييمك وسينشر بعد مراجعته من الفريق.").waitFor({ timeout: 30000 });
+  await wait(6000);
+});
+
 // ── Booking ───────────────────────────────────────────────────
 let bookingReference = null;
 await scene("booking", async () => {
@@ -284,8 +298,8 @@ await scene("architecture-slide", async () => {
 
 await scene("tests-slide", async () => {
   await page.setContent(slide("الاختبارات والأدلة", [
-    "Laravel: 133 اختباراً / 1864 تأكيداً",
-    "Vitest: 37 اختبار واجهة + Playwright E2E للتكامل الحقيقي",
+    "Laravel: 147 اختباراً / 1949 تأكيداً",
+    "Vitest: 40 اختبار واجهة + Playwright E2E للتكامل الحقيقي",
     "Lint وبناء إنتاجي ناجحان — راجع docs/testing",
   ]));
   await wait(20000);
