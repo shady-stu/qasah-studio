@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import Image from "next/image";
 import ServiceCard from "@/components/site/ServiceCard";
 import PostCard from "@/components/site/PostCard";
 import { BranchCard } from "@/components/site/BranchCard";
@@ -18,22 +19,31 @@ import { getLocale } from "@/lib/locale-server";
 import { getSite } from "@/lib/site";
 import { formatDuration, formatNumber, formatPrice } from "@/lib/format";
 
-// صور محلية للرجال فقط - تظهر فوراً بدون الاعتماد على روابط خارجية
+// صور حقيقية محلية (Unsplash، رجال فقط) — محمّلة في public/images/men
 const MEN_IMAGES = {
-  hero: "/images/men/hero.svg",
-  service1: "/images/men/hero.svg",
-  service2: "/images/men/hero.svg",
-  service3: "/images/men/hero.svg",
-  service4: "/images/men/hero.svg",
-  package1: "/images/men/hero.svg",
-  package2: "/images/men/hero.svg",
-  review1: "/images/men/hero.svg",
-  review2: "/images/men/hero.svg",
-  review3: "/images/men/hero.svg",
-  blog1: "/images/men/hero.svg",
-  blog2: "/images/men/hero.svg",
-  blog3: "/images/men/hero.svg",
+  hero: "/images/men/hero.jpg",
+  service1: "/images/men/haircut.jpg",
+  service2: "/images/men/beard-trim.jpg",
+  service3: "/images/men/styling.jpg",
+  service4: "/images/men/blowdry.jpg",
+  package1: "/images/men/package-a.jpg",
+  package2: "/images/men/shop.jpg",
+  review1: "/images/men/avatar-1.jpg",
+  review2: "/images/men/avatar-2.jpg",
+  review3: "/images/men/avatar-3.jpg",
+  blog1: "/images/men/clipper.jpg",
+  blog2: "/images/men/chair.jpg",
+  blog3: "/images/men/haircut.jpg",
 };
+
+function serviceImageFor(slug = "") {
+  if (slug.includes("beard")) return MEN_IMAGES.service2;
+  if (slug.includes("fade") || slug.includes("skin")) return MEN_IMAGES.service1;
+  if (slug.includes("kid")) return MEN_IMAGES.blog2;
+  if (slug.includes("classic")) return MEN_IMAGES.service3;
+  if (slug.includes("groom") || slug.includes("package")) return MEN_IMAGES.package1;
+  return MEN_IMAGES.service4;
+}
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -75,6 +85,7 @@ function RichServiceCard({ service, locale, image }) {
   const description = field(service, "short_description", locale);
   const typeLabel = d[`service.type.${service.type}`] || d["service.type.service"];
   const imgUrl = image || service.featured_media?.url || MEN_IMAGES.service1;
+  const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1)/.test(imgUrl);
 
   return (
     <Link
@@ -85,11 +96,13 @@ function RichServiceCard({ service, locale, image }) {
         className="absolute inset-0 bg-gradient-to-tr from-gold/20 to-vermilion/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
       />
       <div className="relative h-48 overflow-hidden">
-        <img
+        <Image
           src={imgUrl}
           alt={pick(locale, service.featured_media?.alt_ar, service.featured_media?.alt_en) || name}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-          loading="lazy"
+          fill
+          unoptimized={isLocalApi}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          className="object-cover transition-transform duration-700 group-hover:scale-110"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
         <span className="absolute start-3 top-3 rounded-full bg-olive-950/90 px-2.5 py-1 text-[0.65rem] font-bold text-paper backdrop-blur">
@@ -135,11 +148,12 @@ function RichServiceCard({ service, locale, image }) {
 }
 
 /** بطاقة حزمة بصور للرجال فقط */
-function RichPackageCard({ pkg, locale }) {
+function RichPackageCard({ pkg, locale, image }) {
   const d = dict(locale);
   const name = field(pkg, "name", locale);
   const description = field(pkg, "short_description", locale);
-  const imgUrl = pkg.featured_media?.url || MEN_IMAGES.package1;
+  const imgUrl = image || pkg.featured_media?.url || MEN_IMAGES.package1;
+  const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1)/.test(imgUrl);
 
   return (
     <Link
@@ -155,11 +169,13 @@ function RichPackageCard({ pkg, locale }) {
         }}
       />
       <div className="relative h-44 overflow-hidden rounded-[20px] border border-white/15 bg-white/[0.05] mb-5">
-        <img
+        <Image
           src={imgUrl}
           alt={name}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-          loading="lazy"
+          fill
+          unoptimized={isLocalApi}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover transition-transform duration-700 group-hover:scale-110"
         />
       </div>
 
@@ -171,7 +187,7 @@ function RichPackageCard({ pkg, locale }) {
           </span>
         </div>
         <h3 className="display text-xl text-paper">{name}</h3>
-        <p className="mt-2 flex-1 text-sm leading-7 text-paper/60 line-clamp-3">{description}</p>
+        <p className="mt-2 flex-1 text-sm leading-7 text-paper/75 line-clamp-3">{description}</p>
         <div className="mt-auto pt-6 flex items-center justify-between border-t border-white/10 text-xs font-semibold text-paper/60">
           <span>{formatDuration(pkg.duration_minutes, locale)}</span>
           <span className="inline-flex items-center gap-1.5 text-gold transition group-hover:gap-2 group">
@@ -242,7 +258,7 @@ export default async function HomePage() {
               </span>
 
               <p className="eyebrow mt-6">{eyebrow}</p>
-              <h1 className="display mt-4 max-w-xl text-[2.8rem] leading-[1.08] text-olive-950 sm:text-7xl font-extrabold tracking-tight">
+              <h1 className="display mt-4 max-w-xl text-balance text-[2.8rem] leading-[1.08] text-olive-950 sm:text-7xl font-extrabold tracking-tight">
                 {title}
               </h1>
               <p className="lede mt-6 text-lg leading-relaxed text-ink-soft/90">
@@ -267,7 +283,7 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <div className="mt-12 flex items-center gap-3 p-4 rounded-full bg-white/80 backdrop-blur-xl border border-white/40 shadow-card">
+              <div className="mt-12 flex w-fit max-w-full items-center gap-3 p-4 rounded-full bg-white/80 backdrop-blur-xl border border-white/40 shadow-card">
                 <div className="flex items-center gap-2 p-2 rounded-full bg-white/60 backdrop-blur border border-white/50">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-olive-700">
                     <path d="m5 13 4 4L19 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -281,29 +297,22 @@ export default async function HomePage() {
               <Seal className="absolute -top-4 -start-4 z-20 hidden sm:grid" />
               <div className="absolute -inset-2 rotate-3 rounded-[28px] border border-olive-900/15 bg-white/30" aria-hidden="true" />
               <div className="relative overflow-hidden rounded-[28px] border border-olive-900/20 bg-olive-900 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.5)]">
-                {hero.media?.url ? (
-                  <img
-                    src={hero.media.url}
-                    alt={pick(locale, hero.media.alt_ar, hero.media.alt_en) || title}
-                    className="h-[380px] w-full object-cover sm:h-[470px] transition-transform duration-1000 hover:scale-102"
+                <div className="relative aspect-[4/3] sm:aspect-[5/4]">
+                  <Image
+                    src={MEN_IMAGES.hero}
+                    alt={pick(locale, "حلاقة لحية رجالية احترافية في قصّة ستوديو", "Professional men's beard trim at Qasah Studio")}
+                    fill
+                    preload
                     loading="eager"
+                    fetchPriority="high"
+                    sizes="(max-width: 1024px) 92vw, 44vw"
+                    className="object-cover"
                   />
-                ) : (
-                  <div className="relative flex h-[380px] w-full flex-col items-center justify-center gap-6 sm:h-[470px]">
-                    <div className="w-32 h-32 rounded-full bg-gradient-to-br from-gold-400 to-vermilion shadow-[0_0_50px_rgba(185,150,67,0.5)] animate-pulse flex items-center justify-center">
-                      <span className="display text-5xl text-paper">ق</span>
-                    </div>
-                    <img
-                      src={MEN_IMAGES.hero}
-                      alt="رجل أنيق بقصة شعر"
-                      className="h-[280px] w-full object-cover rounded-[20px] shadow-xl border border-white/20"
-                      loading="lazy"
-                    />
-                    <span className="text-[0.7rem] font-bold uppercase tracking-[0.3em] text-paper/50 backdrop-blur bg-white/10 px-3 py-1 rounded-full">
-                      Qasah Studio
-                    </span>
-                  </div>
-                )}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-olive-950/70 via-olive-950/10 to-transparent"
+                  />
+                </div>
                 <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-olive-950/90 px-4 py-3 backdrop-blur shadow-sm">
                   <div>
                     <div className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-gold">
@@ -318,6 +327,26 @@ export default async function HomePage() {
                     <div className="text-[0.6rem] text-paper/60">{d["home.stats.rating"]}</div>
                   </div>
                 </div>
+              </div>
+              {/* صورة عائمة متداخلة — لحظة حركة واحدة مقصودة */}
+              <div className="absolute top-1/4 -end-7 hidden w-40 rotate-[3deg] overflow-hidden rounded-2xl border-4 border-white shadow-lift sm:block">
+                <div className="relative aspect-[4/3]">
+                  <Image
+                    src={MEN_IMAGES.service2}
+                    alt=""
+                    fill
+                    sizes="176px"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+              {/* شارة تقييم زجاجية */}
+              <div className="absolute -top-4 end-4 flex items-center gap-2 rounded-full border border-white/60 bg-white/90 px-3.5 py-2 shadow-lift backdrop-blur">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="text-gold">
+                  <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z" />
+                </svg>
+                <span className="text-sm font-extrabold text-olive-950">4.9</span>
+                <span className="text-[0.65rem] font-semibold text-ink-soft">{d["home.stats.rating"]}</span>
               </div>
             </div>
           </div>
@@ -351,8 +380,8 @@ export default async function HomePage() {
         </Reveal>
         <Stagger baseDelay={40} step={60}>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {(home.top_services || []).map((service, idx) => (
-              <RichServiceCard key={service.id} service={service} locale={locale} image={MEN_IMAGES[`service${idx + 1}`] || MEN_IMAGES.service1} />
+            {(home.top_services || []).map((service) => (
+              <RichServiceCard key={service.id} service={service} locale={locale} image={serviceImageFor(service.slug)} />
             ))}
           </div>
         </Stagger>
@@ -380,8 +409,13 @@ export default async function HomePage() {
             </Reveal>
             <Stagger baseDelay={60} step={60}>
               <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                {home.featured_packages.map((pkg, idx) => (
-                  <RichPackageCard key={pkg.id} pkg={pkg} locale={locale} />
+                {home.featured_packages.map((pkg) => (
+                  <RichPackageCard
+                    key={pkg.id}
+                    pkg={pkg}
+                    locale={locale}
+                    image={pkg.slug?.includes("groom") ? MEN_IMAGES.package2 : MEN_IMAGES.package1}
+                  />
                 ))}
               </div>
             </Stagger>
@@ -485,11 +519,13 @@ export default async function HomePage() {
                   “{d[`home.reviews.${index}.text`]}”
                 </blockquote>
                 <figcaption className="mt-6 flex items-center gap-4">
-                  <img
+                  <Image
                     src={MEN_IMAGES[`review${index}`]}
                     alt={d[`home.reviews.${index}.author`]}
-                    className="w-12 h-12 rounded-full object-cover border-2 border-gold/20 shadow-sm"
-                    loading="lazy"
+                    width={48}
+                    height={48}
+                    sizes="48px"
+                    className="h-12 w-12 rounded-full object-cover border-2 border-gold/20 shadow-sm"
                   />
                   <div>
                     <div className="text-sm font-extrabold text-olive-950">

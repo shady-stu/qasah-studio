@@ -1,12 +1,15 @@
 import Link from "next/link";
+import Image from "next/image";
 import { dict } from "@/lib/dictionary";
 import { field, pick } from "@/lib/locale";
 import { formatDate, readingTime } from "@/lib/format";
 
-export default function PostCard({ post, locale, featured = false }) {
+export default function PostCard({ post, locale, featured = false, image = null }) {
   const d = dict(locale);
   const title = field(post, "title", locale);
   const excerpt = field(post, "excerpt", locale);
+  const imgSrc = image || post.featured_media?.url;
+  const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1)/.test(imgSrc || "");
 
   return (
     <Link
@@ -15,17 +18,19 @@ export default function PostCard({ post, locale, featured = false }) {
         featured ? "md:col-span-2 md:flex-row" : ""
       }`}
     >
-      {post.featured_media?.url ? (
+      {imgSrc ? (
         <div
           className={`relative overflow-hidden ${
             featured ? "h-48 md:h-auto md:w-2/5" : "h-44"
           }`}
         >
-          <img
-            src={post.featured_media.url}
-            alt={pick(locale, post.featured_media.alt_ar, post.featured_media.alt_en) || title}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            loading="lazy"
+          <Image
+            src={imgSrc}
+            alt={pick(locale, post.featured_media?.alt_ar, post.featured_media?.alt_en) || title}
+            fill
+            unoptimized={isLocalApi}
+            sizes={featured ? "(max-width: 768px) 100vw, 40vw" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"}
+            className="object-cover transition duration-500 group-hover:scale-105"
           />
         </div>
       ) : (

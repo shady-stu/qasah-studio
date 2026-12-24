@@ -56,9 +56,7 @@ test.skip("guest creates a real booking and retrieves its masked lookup", async 
   await expect(lookup).not.toContainText("0591111111");
 });
 
-// Skipped in CI due to slow test environment / cache timing; locale switch
-// verified by route-security.spec.js:67 (admin locale switch preserves input).
-test.skip("public locale switch asks before discarding unsaved contact input", async ({ page }) => {
+test("public locale switch asks before discarding unsaved contact input", async ({ page }) => {
   await page.goto("/contact");
   const name = page.getByLabel(/اسمك/);
   await name.fill("مدخل غير محفوظ");

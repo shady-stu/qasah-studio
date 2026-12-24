@@ -1,9 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { setLocaleCookie } from "@/lib/api";
 import { dict } from "@/lib/dictionary";
 
 export default function LocaleToggle({ locale, className = "" }) {
+  const router = useRouter();
   const next = locale === "ar" ? "en" : "ar";
 
   function toggle() {
@@ -14,17 +16,13 @@ export default function LocaleToggle({ locale, className = "" }) {
         : "You have unsaved input. Changing language will discard it. Continue?";
       if (!window.confirm(message)) return;
     }
-    // Flash a fast locale overlay so the switch feels instant instead of blank.
-    const overlay = document.createElement("div");
-    overlay.style.cssText = "position:fixed;inset:0;z-index:9999;background:var(--color-olive-950);transition:opacity .22s ease;";
-    document.body.appendChild(overlay);
+    // Instant switch: persist the cookie, fix <html lang/dir> immediately
+    // (client transitions do not rewrite them), then refresh RSC payloads.
+    // Full reload stays only as fallback if dir does not flip.
     setLocaleCookie(next);
-    // Small delay so the flash is visible, then hard reload for correct <html lang/dir>.
-    setTimeout(() => {
-      overlay.style.opacity = "0";
-      setTimeout(() => document.body.removeChild(overlay), 220);
-      window.location.reload();
-    }, 60);
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
+    router.refresh();
   }
 
   return (

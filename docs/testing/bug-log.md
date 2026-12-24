@@ -39,6 +39,9 @@
 | 33 | ترويسات المتصفح الأساسية مفقودة و`X-Powered-By` ظاهر | لا إعداد headers في Next/Laravel | SecurityHeaders middleware + next.config + HSTS اختياري خلف HTTPS | E2E ترويسات + `PublicSiteTest` |
 | 34 | `AdminPageTest` يفشل حسب ساعة تشغيله | تجميد إنشاء الصفحة 09:00 قد يسبق timestamps البذر | وقت الاختبار `now()->addMinute()` بعد البذر | الاختبار المستهدف ثم 133/133 |
 
+| 35 | صورة هيرو الرئيسية مكسورة رغم أن رابط Laravel الأصلي يعيد 200 | مُحسِّن Next.js 16 يرفض صور الشبكة المحلية (`400 "url" parameter is not allowed`) ولا يحترم `remotePatterns` وحده لعناوين localhost | `unoptimized` لصور `localhost/127.0.0.1` فقط (تبقى الصور المحلية وUnsplash محسّنة) + `remotePatterns` + تقديم صورة رجل حقيقية محلية للهيرو | curl للمحسِّن/الأصل + لقطة متصفح: broken=0 |
+| 36 | الصفحة الرئيسية تفشل وقت التشغيل: `React is not defined` | `Stagger` في `Reveal.jsx` يستخدم `React.cloneElement` دون استيراد React | استيراد `cloneElement` من react | بناء إنتاجي + لقطة متصفح 200 |
+
 ## قواعد وقائية
 - أي Render جديد يجب أن يسبق معالج `Throwable` العام.
 - كل استجابة خطأ تمر عبر `ApiResponse::error` بنفس الترتيب الموثّق.

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { dict } from "@/lib/dictionary";
 import { field, pick } from "@/lib/locale";
 import { formatPrice, formatDuration } from "@/lib/format";
@@ -40,11 +41,13 @@ export default function ServiceCard({ service, locale, className = "" }) {
     >
       {service.featured_media?.url ? (
         <div className="relative h-40 overflow-hidden">
-          <img
+          <Image
             src={service.featured_media.url}
             alt={pick(locale, service.featured_media.alt_ar, service.featured_media.alt_en) || name}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            loading="lazy"
+            fill
+            unoptimized={/^https?:\/\/(localhost|127\.0\.0\.1)/.test(service.featured_media.url)}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition duration-500 group-hover:scale-105"
           />
           <span className="absolute start-3 top-3 rounded-full bg-olive-950/85 px-2.5 py-1 text-[0.65rem] font-bold text-paper backdrop-blur">
             {typeLabel}

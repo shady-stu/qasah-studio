@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { cloneElement, useEffect, useRef, useState } from "react";
 
 /**
  * Adds a one-time entrance animation when the block enters the viewport.
@@ -60,7 +60,7 @@ export function Stagger({ children, className = "", baseDelay = 0, step = 80 }) 
     <div className={`stagger-enter ${className}`.trim()} style={{ "--stagger-base": baseDelay, "--stagger-step": step }}>
       {kids.map((child, index) =>
         typeof child === "object" && child !== null && child.props
-          ? React.cloneElement(child, {
+          ? cloneElement(child, {
               style: {
                 ...child.props.style,
                 "--stagger": baseDelay + index * step,
