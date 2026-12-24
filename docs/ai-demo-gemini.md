@@ -80,3 +80,10 @@ php artisan serve --host=127.0.0.1 --port=8000
 العقد مغطّى في `AiProvidersHttpTest::test_openrouter_binding_uses_openai_compatible_endpoint`
 (محاكاة HTTP فقط، بلا مفتاح حقيقي). بدون مفتاح صالح يُرجع النظام
 `503 AI_GENERATION_FAILED` آمناً ولا ينهار ولا ينشر شيئاً تلقائياً.
+
+> **Windows/WAMP SSL (cURL error 60):** إن ظهر في سجل التدقيق `UPSTREAM_ERROR`
+> رغم صحة المفتاح، فغالباً `openssl.cafile` فارغ في PHP. حمّل
+> `https://curl.se/ca/cacert.pem` وضع مساره في `php.ini`:
+> `openssl.cafile="C:/path/cacert.pem"` ثم أعد تشغيل خادم Laravel.
+> تحقق آلياً في أي وقت: `node frontend/scripts/verify-ai-live.mjs`
+> (يكتب `docs/demo/ai-live-proof.png`).

@@ -45,6 +45,8 @@
 | 37 | لا يوجد مزوّد OpenRouter رغم الطلب باستخدامه كمزوّد AI حي | الربط كان Gemini/OpenAI/Fake فقط | فرع `openrouter` في `AppServiceProvider` يعيد استخدام ناقل OpenAI المتوافق مع Base URL ونموذج OpenRouter، ومفتاح `OPENROUTER_API_KEY` يقدَّم على `AI_API_KEY`، مع اختبار عقد HTTP (`Http::fake`) بلا مفتاح حقيقي | `AiProvidersHttpTest` (9) + `AdminAiTest` (11) |
 | 38 | اختبار `AdminBarberTest` يفشل بعد 2026-12-23 بـ422 `OUTSIDE_BOOKING_WINDOW` | حجز بتاريخ ثابت دون تجميد وقت، وأصبح ماضياً مع مرور الأيام | `$this->freezeLocal('2026-12-22 09:00:00')` قبل الحجز الثابت | إعادة تشغيل الملف ثم الحزمة الكاملة 142/1885 |
 
+| 39 | التوليد الحي عبر OpenRouter يفشل 503 رغم صحة المفتاح | سببان محليان: `AI_MODEL=fake-qasah-v1` المتبقي من المزود الوهمي، و`openssl.cafile` فارغ في PHP (‏cURL error 60) | ضبط `AI_MODEL=openai/gpt-4o-mini` وتثبيت حزمة CA حديثة (`cacert.pem` من curl.se) في `openssl.cafile` محلياً | فحص مباشر للمزود OK + تحقق واجهة حي: `generation_id=25, provider=openrouter, models 200` ولقطة `docs/demo/ai-live-proof.png` |
+
 ## قواعد وقائية
 - أي Render جديد يجب أن يسبق معالج `Throwable` العام.
 - كل استجابة خطأ تمر عبر `ApiResponse::error` بنفس الترتيب الموثّق.
