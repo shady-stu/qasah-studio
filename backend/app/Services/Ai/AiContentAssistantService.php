@@ -32,6 +32,7 @@ class AiContentAssistantService
         $providerName = (string) config('qasah.ai.provider', 'gemini');
         $defaultModel = match ($providerName) {
             'openai' => (string) config('qasah.ai.openai_default_model', 'gpt-4o-mini'),
+            'openrouter' => (string) config('qasah.ai.openrouter_default_model', 'openai/gpt-4o-mini'),
             'fake' => 'fake-qasah-v1',
             default => (string) config('qasah.ai.gemini_default_model', 'gemini-2.5-flash'),
         };

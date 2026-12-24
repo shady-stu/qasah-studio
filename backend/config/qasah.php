@@ -27,16 +27,18 @@ return [
 
     'ai' => [
         'provider' => env('AI_PROVIDER', 'gemini'),
-        'api_key' => env('AI_API_KEY', ''),
+        'api_key' => env('OPENROUTER_API_KEY') ?: env('AI_API_KEY', ''),
         'model' => env('AI_MODEL', ''),
         'timeout' => (int) env('AI_TIMEOUT_SECONDS', 25),
         'hourly_limit' => (int) env('AI_RATE_LIMIT_PER_HOUR', 20),
         'daily_limit' => (int) env('AI_DAILY_LIMIT_PER_USER', 60),
         'max_output_tokens' => (int) env('AI_MAX_OUTPUT_TOKENS', 2000),
         'openai_base_url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
+        'openrouter_base_url' => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
         'gemini_base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
         'gemini_default_model' => 'gemini-2.5-flash',
         'openai_default_model' => 'gpt-4o-mini',
+        'openrouter_default_model' => 'openai/gpt-4o-mini',
     ],
 
     'demo' => [

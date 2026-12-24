@@ -6,7 +6,7 @@
 
 | الأمر | النتيجة |
 | --- | --- |
-| `cd backend && php artisan test` | **133 passed / 1864 assertions** (263.76s) |
+| `cd backend && php artisan test` | **142 passed / 1885 assertions** (145.55s) |
 | `cd frontend && npm test` | **9 ملفات / 37 اختبارًا ناجحًا** (Vitest + RTL) |
 | `cd frontend && npm run test:e2e` | **17 passed** — نشر/بحث/ترقيم + حجز وتتبّع حقيقيان + تواصل للإدارة + RBAC + AI + جلسة + لغة + استجابة وترويسات |
 | `cd frontend && npm run lint` | نظيف (0 أخطاء) |

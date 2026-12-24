@@ -93,6 +93,9 @@ class AdminBarberTest extends ApiTestCase
         $this->assertNull(Barber::query()->find($barberId));
 
         // Deleting a barber with bookings is blocked.
+        // Freeze before the fixed 2026-12-23 booking slot so the test does
+        // not become a time bomb once the real date passes it.
+        $this->freezeLocal('2026-12-22 09:00:00');
         $tariq = Barber::query()->where('slug', 'tariq-al-khatib')->firstOrFail();
         $this->postJson('/api/v1/admin/bookings', [
             'branch_id' => $ids['ramallah'],

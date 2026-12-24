@@ -46,6 +46,20 @@ class AppServiceProvider extends ServiceProvider
                 );
             }
 
+            if ($provider === 'openrouter') {
+                // OpenRouter exposes an OpenAI-compatible Chat Completions API,
+                // so the same transport (Bearer auth, JSON mode, error mapping)
+                // applies with its own base URL and namespaced model ids.
+                $model = $config['model'] ?: $config['openrouter_default_model'];
+
+                return new OpenAiProvider(
+                    apiKey: (string) $config['api_key'],
+                    model: (string) $model,
+                    baseUrl: rtrim((string) $config['openrouter_base_url'], '/'),
+                    maxTokens: (int) $config['max_output_tokens'],
+                );
+            }
+
             if ($provider === 'gemini') {
                 $model = $config['model'] ?: $config['gemini_default_model'];
 

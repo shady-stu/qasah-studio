@@ -42,6 +42,9 @@
 | 35 | صورة هيرو الرئيسية مكسورة رغم أن رابط Laravel الأصلي يعيد 200 | مُحسِّن Next.js 16 يرفض صور الشبكة المحلية (`400 "url" parameter is not allowed`) ولا يحترم `remotePatterns` وحده لعناوين localhost | `unoptimized` لصور `localhost/127.0.0.1` فقط (تبقى الصور المحلية وUnsplash محسّنة) + `remotePatterns` + تقديم صورة رجل حقيقية محلية للهيرو | curl للمحسِّن/الأصل + لقطة متصفح: broken=0 |
 | 36 | الصفحة الرئيسية تفشل وقت التشغيل: `React is not defined` | `Stagger` في `Reveal.jsx` يستخدم `React.cloneElement` دون استيراد React | استيراد `cloneElement` من react | بناء إنتاجي + لقطة متصفح 200 |
 
+| 37 | لا يوجد مزوّد OpenRouter رغم الطلب باستخدامه كمزوّد AI حي | الربط كان Gemini/OpenAI/Fake فقط | فرع `openrouter` في `AppServiceProvider` يعيد استخدام ناقل OpenAI المتوافق مع Base URL ونموذج OpenRouter، ومفتاح `OPENROUTER_API_KEY` يقدَّم على `AI_API_KEY`، مع اختبار عقد HTTP (`Http::fake`) بلا مفتاح حقيقي | `AiProvidersHttpTest` (9) + `AdminAiTest` (11) |
+| 38 | اختبار `AdminBarberTest` يفشل بعد 2026-12-23 بـ422 `OUTSIDE_BOOKING_WINDOW` | حجز بتاريخ ثابت دون تجميد وقت، وأصبح ماضياً مع مرور الأيام | `$this->freezeLocal('2026-12-22 09:00:00')` قبل الحجز الثابت | إعادة تشغيل الملف ثم الحزمة الكاملة 142/1885 |
+
 ## قواعد وقائية
 - أي Render جديد يجب أن يسبق معالج `Throwable` العام.
 - كل استجابة خطأ تمر عبر `ApiResponse::error` بنفس الترتيب الموثّق.

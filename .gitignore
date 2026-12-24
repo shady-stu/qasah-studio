@@ -52,3 +52,7 @@ Thumbs.db
 
 # Generated documentation HTML (the PDF is committed)
 /docs/capstone-documentation.html
+
+# Recorded demo video (large file; share separately, do not commit)
+/docs/demo/*.webm
+/docs/demo/raw/
