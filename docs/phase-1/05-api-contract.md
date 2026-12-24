@@ -112,6 +112,7 @@ Non-paginated contextual metadata (e.g., availability) is placed in `meta` (free
 | `booking-create` | `POST /bookings` | 10 requests/min per IP |
 | `booking-lookup` | `GET /bookings/{reference}` | 20 requests/min per IP |
 | `contact-submit` | `POST /contact-inquiries` | 5 requests/min per IP |
+| `review-create` | `POST /reviews` | 10 requests/min per IP |
 | `login` | `POST /auth/login` | 5 requests/min per email+IP |
 | `admin` | All authenticated `/admin/*` routes | 120 requests/min per user |
 | `ai` | `POST /admin/ai/generate` | `AI_RATE_LIMIT_PER_HOUR` (20/h) per user **plus** `AI_DAILY_LIMIT_PER_USER` (60/day) enforced in service |
@@ -126,6 +127,7 @@ Exceeded → HTTP 429, `error.code = RATE_LIMITED` (or `AI_LIMIT_EXCEEDED`), `Re
 | `content.manage` (pages, posts, services, categories) | ✅ | ✅ |
 | `media.manage` | ✅ | ✅ |
 | `inquiries.manage` | ✅ | ✅ |
+| `reviews.manage` | ✅ | ✅ |
 | `ai.use` | ✅ | ✅ |
 | `bookings.manage` | ✅ | — |
 | `schedule.manage` (branches, barbers, periods, hours) | ✅ | — |
@@ -594,7 +596,16 @@ Never returns email, notes, admin notes, internal IDs, `created_by`, or staff in
 - No public endpoint lists or reads inquiries.
 - Throttle: 5/min per IP; validation 422 with field errors.
 
-### 3.15 `GET /sitemap`
+### 3.15 `GET /reviews` + `POST /reviews`
+
+Customer reviews are **moderated**: submissions start as `pending` and only `approved` reviews are ever public.
+
+- `GET /reviews?service_id=&barber_id=&page=&per_page=` (max 50) — approved only, newest first. Item: `{ id, rating, title, comment, customer_name, locale, service{id,slug,name_ar,name_en}, barber{...}|null, created_at }`.
+- `POST /reviews` — `{ service_id, barber_id?, customer_name, rating, title?, comment, locale?, website? }`. Validation: published service required; optional barber must be active and offer that service; name 2–100; rating integer 1–5; comment 10–1000; `website` is a honeypot (non-empty → silent 201 discard, nothing stored). Throttle `review-create` 10/min/IP.
+- **201**: `{ success, message, data: { received: true } }` — the review stays invisible until an editor/admin approves it in `/admin/reviews` (see 05b §8.1).
+- Aggregates: published services and barbers expose `rating_average` (1 decimal, approved only) and `reviews_count` in list/detail payloads.
+
+### 3.16 `GET /sitemap`
 Returns `data: { pages: [{ slug, updated_at }], posts: [{ slug, updated_at }], services: [{ slug, updated_at }] }` for published/due content only. Used by Next.js `sitemap.js`; no drafts or admin URLs.
 
 ---

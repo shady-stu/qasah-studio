@@ -114,7 +114,7 @@ npx playwright install chromium
 | مدير | `admin@qasahstudio.ps` |
 | محرّر | `editor@qasahstudio.ps` |
 
-كلمتا المرور تُضبطان محلياً في `backend/.env` (`DEMO_ADMIN_PASSWORD`, `DEMO_EDITOR_PASSWORD`) ولا تُحفظان في المستودع. أرقام العرض: `+970590000001` و`+970590000002`.
+كلمتا مرور الحسابات التجريبية الموثّقتان للعرض المحلي: المدير `QasahAdmin2026!` والمحرّر `QasahEditor2026!` (مضبوطتان في `.env.example` ويُزرع بهما `migrate:fresh --seed`؛ **غيّرهما أو عطّل الحسابين خارج العرض المحلي**). أرقام العرض: `+970590000001` و`+970590000002`.
 
 ---
 

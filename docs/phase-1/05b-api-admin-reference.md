@@ -464,6 +464,21 @@ X-XSRF-TOKEN: <decoded cookie>
 
 ---
 
+### 8.1 Reviews Moderation (Admin & Editor, `reviews.manage`)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/reviews` | Paginated list (`q` name/title/comment, `status`, `service_id`, `barber_id`, `sort=newest\|oldest`, `page`, `per_page` 15 max 100) |
+| GET | `/reviews/{review}` | Detail incl. status, moderator |
+| PATCH | `/reviews/{review}/status` | `{ "status": "approved" }` or `"rejected"` |
+| DELETE | `/reviews/{review}` | Soft delete (204) |
+
+**Response fields:** `id, rating, title, comment, customer_name, locale, status, service{...}, barber{...}|null, moderated_by{id,name}|null, moderated_at, created_at, updated_at`.
+- Allowed transitions: `pending → approved`, `pending → rejected`, `approved → rejected`, `rejected → approved`. Anything else → `422 INVALID_STATUS_TRANSITION` with `error.details{from,to,allowed}`.
+- Server sets `moderated_by`/`moderated_at` on every successful transition. Public `GET /reviews` only ever returns `approved` rows.
+
+---
+
 ## 9. Navigation (Admin only)
 
 | Method | Path | Purpose |
