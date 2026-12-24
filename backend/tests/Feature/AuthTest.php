@@ -22,7 +22,7 @@ class AuthTest extends ApiTestCase
             ->assertJsonMissingPath('data.user.password');
 
         $permissions = $response->json('data.user.permissions');
-        $this->assertCount(10, $permissions);
+        $this->assertCount(11, $permissions);
         $this->assertContains('users.manage', $permissions);
         $this->assertContains('bookings.manage', $permissions);
 
@@ -37,7 +37,8 @@ class AuthTest extends ApiTestCase
         ])->assertOk();
 
         $permissions = $response->json('data.user.permissions');
-        $this->assertCount(5, $permissions);
+        $this->assertCount(6, $permissions);
+        $this->assertContains('reviews.manage', $permissions);
         $this->assertContains('content.manage', $permissions);
         $this->assertContains('ai.use', $permissions);
         $this->assertNotContains('bookings.manage', $permissions);

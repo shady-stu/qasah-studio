@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\AiGeneration;
 use App\Models\Booking;
 use App\Models\ContactInquiry;
+use App\Models\Review;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Service;
@@ -43,5 +44,11 @@ foreach ($generations as $generation) {
     $generation->delete();
 }
 $deleted[AiGeneration::class] = $generations->count();
+
+$reviews = Review::withTrashed()->where('customer_name', 'like', 'E2E %')->get();
+foreach ($reviews as $review) {
+    $review->forceDelete();
+}
+$deleted[Review::class] = $reviews->count();
 
 echo json_encode($deleted, JSON_UNESCAPED_UNICODE).PHP_EOL;

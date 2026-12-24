@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminNavigationController;
 use App\Http\Controllers\Admin\AdminPageController;
 use App\Http\Controllers\Admin\AdminPostController;
+use App\Http\Controllers\Admin\AdminReviewController;
 use App\Http\Controllers\Admin\AdminScheduleMatrixController;
 use App\Http\Controllers\Admin\AdminSchedulePeriodController;
 use App\Http\Controllers\Admin\AdminServiceController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ContactInquiryController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -69,6 +71,10 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:booking-lookup');
     Route::post('/contact-inquiries', [ContactInquiryController::class, 'store'])
         ->middleware('throttle:contact-submit');
+    Route::get('/reviews', [ReviewController::class, 'index'])
+        ->middleware('throttle:public-read');
+    Route::post('/reviews', [ReviewController::class, 'store'])
+        ->middleware('throttle:review-create');
 
     /*
     |--------------------------------------------------------------------------
@@ -104,6 +110,14 @@ Route::prefix('v1')->group(function () {
             Route::get('/inquiries', [AdminInquiryController::class, 'index']);
             Route::get('/inquiries/{inquiry}', [AdminInquiryController::class, 'show']);
             Route::patch('/inquiries/{inquiry}', [AdminInquiryController::class, 'update']);
+        });
+
+        // Reviews moderation (admin + editor)
+        Route::middleware('can:reviews.manage')->group(function () {
+            Route::get('/reviews', [AdminReviewController::class, 'index']);
+            Route::get('/reviews/{review}', [AdminReviewController::class, 'show']);
+            Route::patch('/reviews/{review}/status', [AdminReviewController::class, 'updateStatus']);
+            Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy']);
         });
 
         // AI assistant (admin + editor, editor history scoped to self)

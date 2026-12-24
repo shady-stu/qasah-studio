@@ -48,6 +48,10 @@ return [
     'contact' => [
         'received' => 'We received your message. We will get back to you soon.',
     ],
+    'reviews' => [
+        'received' => 'Thanks! Your review was received and will be published after team moderation.',
+        'moderated' => 'Review status updated.',
+    ],
     'media' => [
         'uploaded' => 'Image uploaded successfully.',
         'deleted' => 'Image deleted.',

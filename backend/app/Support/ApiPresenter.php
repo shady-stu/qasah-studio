@@ -11,6 +11,7 @@ use App\Models\Media;
 use App\Models\NavigationItem;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Review;
 use App\Models\Service;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -130,9 +131,74 @@ class ApiPresenter
         ];
     }
 
+    /** @return array{average: float|null, count: int} */
+    private static function ratingSummary($model): array
+    {
+        if (isset($model->approved_rating_avg) || isset($model->approved_reviews_count)) {
+            $average = $model->approved_rating_avg;
+
+            return [
+                'average' => $average !== null ? round((float) $average, 1) : null,
+                'count' => (int) ($model->approved_reviews_count ?? 0),
+            ];
+        }
+
+        $agg = $model->reviews()->approved()
+            ->selectRaw('AVG(rating) AS rating_avg, COUNT(*) AS reviews_count')
+            ->first();
+
+        $average = $agg?->rating_avg !== null ? round((float) $agg->rating_avg, 1) : null;
+        $count = (int) ($agg?->reviews_count ?? 0);
+
+        $model->setAttribute('approved_rating_avg', $average);
+        $model->setAttribute('approved_reviews_count', $count);
+
+        return ['average' => $average, 'count' => $count];
+    }
+
+    public static function reviewPublic(Review $review): array
+    {
+        $review->loadMissing(['service', 'barber']);
+
+        return [
+            'id' => $review->id,
+            'rating' => (int) $review->rating,
+            'title' => $review->title,
+            'comment' => $review->comment,
+            'customer_name' => $review->customer_name,
+            'locale' => $review->locale,
+            'service' => $review->service ? [
+                'id' => $review->service->id,
+                'slug' => $review->service->slug,
+                'name_ar' => $review->service->name_ar,
+                'name_en' => $review->service->name_en,
+            ] : null,
+            'barber' => $review->barber ? [
+                'id' => $review->barber->id,
+                'slug' => $review->barber->slug,
+                'name_ar' => $review->barber->name_ar,
+                'name_en' => $review->barber->name_en,
+            ] : null,
+            'created_at' => self::iso($review->created_at),
+        ];
+    }
+
+    public static function reviewAdmin(Review $review): array
+    {
+        $review->loadMissing(['service', 'barber', 'moderator']);
+
+        return array_merge(self::reviewPublic($review), [
+            'status' => $review->status->value,
+            'moderated_by' => $review->moderator ? ['id' => $review->moderator->id, 'name' => $review->moderator->name] : null,
+            'moderated_at' => self::iso($review->moderated_at),
+            'updated_at' => self::iso($review->updated_at),
+        ]);
+    }
+
     public static function serviceList(Service $service): array
     {
         $service->loadMissing(['category', 'featuredMedia']);
+        $stats = self::ratingSummary($service);
 
         return [
             'id' => $service->id,
@@ -149,6 +215,8 @@ class ApiPresenter
             'sort_order' => $service->sort_order,
             'category' => self::category($service->category),
             'featured_media' => self::media($service->featuredMedia),
+            'rating_average' => $stats['average'],
+            'reviews_count' => $stats['count'],
             'published_at' => self::iso($service->published_at),
         ];
     }
@@ -357,6 +425,7 @@ class ApiPresenter
     public static function barberPublic(Barber $barber, bool $withServices = true): array
     {
         $barber->loadMissing(['photo', 'branch', 'services']);
+        $stats = self::ratingSummary($barber);
 
         $data = [
             'id' => $barber->id,
@@ -371,6 +440,8 @@ class ApiPresenter
             'sort_order' => $barber->sort_order,
             'photo' => self::media($barber->photo),
             'branch' => $barber->branch ? self::branchBrief($barber->branch) : null,
+            'rating_average' => $stats['average'],
+            'reviews_count' => $stats['count'],
         ];
 
         if ($withServices) {

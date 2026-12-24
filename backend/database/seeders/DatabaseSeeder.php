@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             PageSeeder::class,
             PostSeeder::class,
             NavigationSeeder::class,
+            ReviewsSeeder::class,
         ]);
     }
 }

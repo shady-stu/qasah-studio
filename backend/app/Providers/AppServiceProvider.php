@@ -87,6 +87,7 @@ class AppServiceProvider extends ServiceProvider
             'content.manage',
             'media.manage',
             'inquiries.manage',
+            'reviews.manage',
             'ai.use',
             'bookings.manage',
             'schedule.manage',
@@ -115,6 +116,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('booking-lookup', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
 
         RateLimiter::for('contact-submit', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+
+        RateLimiter::for('review-create', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
         RateLimiter::for('login', function (Request $request) {
             $email = strtolower((string) $request->input('email', ''));

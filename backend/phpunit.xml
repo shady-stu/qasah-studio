@@ -32,6 +32,7 @@
         <env name="DB_USERNAME" value="root"/>
         <env name="DB_PASSWORD" value=""/>
         <env name="AI_PROVIDER" value="fake"/>
+        <env name="AI_MODEL" value="fake-qasah-v1"/>
         <env name="AI_RATE_LIMIT_PER_HOUR" value="20"/>
         <env name="AI_DAILY_LIMIT_PER_USER" value="60"/>
         <env name="APP_URL" value="http://localhost:8000"/>

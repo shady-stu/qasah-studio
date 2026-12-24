@@ -20,6 +20,7 @@ enum UserRole: string
             'content.manage',
             'media.manage',
             'inquiries.manage',
+            'reviews.manage',
             'ai.use',
         ];
 

@@ -27,6 +27,7 @@ const NAV_SECTIONS = [
     items: [
       { href: "/admin/bookings", icon: "calendar", label: "admin.nav.bookings", permission: "bookings.manage" },
       { href: "/admin/inquiries", icon: "inbox", label: "admin.nav.inquiries", permission: "inquiries.manage" },
+      { href: "/admin/reviews", icon: "star", label: "admin.nav.reviews", permission: "reviews.manage" },
       { href: "/admin/branches", icon: "map", label: "admin.nav.branches", permission: "schedule.manage" },
       { href: "/admin/barbers", icon: "user", label: "admin.nav.barbers", permission: "schedule.manage" },
       { href: "/admin/schedule", icon: "clock", label: "admin.nav.schedule", permission: "schedule.manage" },

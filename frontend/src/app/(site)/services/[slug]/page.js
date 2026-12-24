@@ -3,6 +3,7 @@ import { cache } from "react";
 import Markdown from "@/components/ui/Markdown";
 import ServiceCard from "@/components/site/ServiceCard";
 import { BarberCard } from "@/components/site/StatusBadge";
+import ReviewsSection from "@/components/site/ReviewsSection";
 import { apiGet } from "@/lib/api";
 import { requireApiData } from "@/lib/api-result";
 import { dict } from "@/lib/dictionary";
@@ -185,6 +186,14 @@ export default async function ServiceDetailPage({ params }) {
             </div>
           </div>
         ) : null}
+
+        <ReviewsSection
+          serviceId={service.id}
+          locale={locale}
+          barbers={service.barbers || []}
+          ratingAverage={service.rating_average}
+          reviewsCount={service.reviews_count}
+        />
 
         {service.related?.length ? (
           <div className="mt-16">

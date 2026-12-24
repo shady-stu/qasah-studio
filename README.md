@@ -123,14 +123,14 @@ npx playwright install chromium
 ### 4.1 الخادم (Laravel)
 ```powershell
 cd backend
-php artisan test          # 142 اختباراً / 1885 تأكيداً (MySQL: qasah_studio_test)
+php artisan test          # 147 اختباراً / 1949 تأكيداً (MySQL: qasah_studio_test)
 ```
 تغطّي الحزمة: الموقع العام، المصادقة، الحجز والتوافر (رمضان/العيد/الاستراحات/التعارض)، الإدارة (محتوى، وسائط، جداول، إعدادات، مستخدمون، استفسارات، AI)، الأذونات، وحدود المعدل، وأغلفة الأخطاء.
 
 ### 4.2 الواجهة (Vitest + Testing Library)
 ```powershell
 cd frontend
-npm test                  # 9 ملفات / 37 اختباراً
+npm test                  # 10 ملفات / 40 اختباراً
 npm run test:watch
 ```
 تغطّي: قاموس اللغتين، التنسيق وتوقيت Hebron، Markdown الآمن، بطاقة الخدمة، التواصل، معالج الحجز (6 خطوات، 422، البريد، سباق استجابات التوافر، الاختيار بعد 50 خدمة)، حالات 404/500، ومعرض الوسائط والحوارات.
@@ -224,10 +224,10 @@ npm run docs:pdf          # يولّد مستند الكابستون PDF من م
 | الصفحات العامة + البحث/الترقيم + صفحات CMS الديناميكية | ✅ | الموقع + E2E |
 | لوحة الإدارة/RBAC/CRUD/النشر/الوسائط/الاستفسارات | ✅ | `/admin` + اختبارات Laravel |
 | جودة الواجهة وSEO وحالات التحميل/الخطأ | ✅ | lint/build + QA |
-| Laravel: API موحّد، تحقق، قيود DB، CORS/CSRF/Throttle | ✅ | 142 اختبارًا |
+| Laravel: API موحّد، تحقق، قيود DB، CORS/CSRF/Throttle | ✅ | 147 اختبارًا |
 | AI: تدفّق كامل، معاينة/تعديل/حفظ صريح، حدود/مهلة/سجل | ✅ (يتطلب مفتاح Gemini للعرض) | `docs/ai-demo-gemini.md` |
 | قبول: إنشاء→نشر→عرض عام + AI | ✅ | Playwright E2E |
-| الاختبارات: Laravel + واجهة + E2E | ✅ | 142 + 37 + 17 |
+| الاختبارات: Laravel + واجهة + E2E | ✅ | 147 + 37 + 17 |
 | Git/SDLC/خطط/QA | ✅ | مستودع محلي + `PROJECT_BOARD.md` + QA/Bug Log |
 | مستند PDF | ✅ | `docs/Qasah-Studio-Capstone-Documentation.pdf` |
 | فيديو 8–12 دقيقة | ⏳ فردي | السكربت جاهز: `docs/demo-video-script.md` |
