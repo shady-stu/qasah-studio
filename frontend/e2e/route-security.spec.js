@@ -158,7 +158,7 @@ test("inquiry update waits for current detail and ignores stale responses", asyn
   const openButtons = page.getByRole("button", { name: "فتح", exact: true });
   await openButtons.nth(0).click();
   await expect(page.getByRole("button", { name: "تحديث", exact: true })).toBeDisabled();
-  await page.getByRole("button", { name: "إغلاق", exact: true }).nth(1).click();
+  await page.getByRole("dialog").getByRole("button", { name: "إغلاق", exact: true }).click();
 
   await openButtons.nth(1).click();
   releaseSecond();

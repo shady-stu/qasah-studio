@@ -77,12 +77,12 @@ export function Icon({ name, size = 18, className = "" }) {
 
 export function PageHeader({ title, subtitle, actions = null }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="display text-2xl text-olive-950 sm:text-3xl">{title}</h1>
-        {subtitle ? <p className="mt-1 text-sm text-ink-soft">{subtitle}</p> : null}
+    <div className="mb-7 flex flex-col gap-3 border-b border-line/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="display text-balance text-[1.7rem] font-extrabold leading-tight text-olive-950 sm:text-[2rem]">{title}</h1>
+        {subtitle ? <p className="mt-1.5 max-w-prose text-sm leading-6 text-ink-soft">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
 }
@@ -94,10 +94,15 @@ export function Notice({ kind = "success", children, onClose = null }) {
       ? "border-vermilion/40 bg-vermilion-soft/50 text-vermilion-dark"
       : "border-olive-300 bg-olive-100 text-olive-900";
   return (
-    <div role={kind === "error" ? "alert" : "status"} className={`notice-in mb-5 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-semibold ${styles}`}>
-      <span>{children}</span>
+    <div role={kind === "error" ? "alert" : "status"} className={`notice-in mb-5 flex items-start justify-between gap-3 rounded-2xl border px-4 py-3.5 text-sm font-semibold shadow-sm ${styles}`}>
+      <span className="flex items-start gap-2.5">
+        <span className="mt-0.5 shrink-0">
+          <Icon name={kind === "error" ? "close" : "check"} size={16} />
+        </span>
+        <span>{children}</span>
+      </span>
       {onClose ? (
-        <button type="button" onClick={onClose} aria-label="close" className="opacity-70 hover:opacity-100">
+        <button type="button" onClick={onClose} aria-label="close" className="-me-1 grid h-8 w-8 shrink-0 place-items-center rounded-full opacity-70 transition hover:bg-white/40 hover:opacity-100">
           <Icon name="close" size={14} />
         </button>
       ) : null}
@@ -118,8 +123,8 @@ export function useNotice() {
 
 export function LoadingBlock({ label }) {
   return (
-    <div className="flex flex-col items-center gap-3 py-16 text-sm text-ink-soft">
-      <span className="h-8 w-8 rounded-full border-2 border-olive-200 border-t-olive-800 spin" />
+    <div className="flex flex-col items-center gap-3 py-20 text-sm font-semibold text-ink-soft" role="status">
+      <span className="h-9 w-9 rounded-full border-2 border-olive-200 border-t-olive-800 spin" />
       {label || "…"}
     </div>
   );
@@ -127,10 +132,13 @@ export function LoadingBlock({ label }) {
 
 export function ErrorBlock({ message, onRetry = null, retryLabel }) {
   return (
-    <div className="rounded-xl border border-vermilion/30 bg-vermilion-soft/30 px-5 py-6 text-center">
-      <p className="text-sm text-vermilion-dark">{message}</p>
+    <div className="rounded-2xl border border-vermilion/30 bg-vermilion-soft/30 px-5 py-8 text-center" role="alert">
+      <span className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-full bg-white/70 text-vermilion-dark">
+        <Icon name="close" size={18} />
+      </span>
+      <p className="text-sm font-semibold leading-6 text-vermilion-dark">{message}</p>
       {onRetry ? (
-        <button type="button" className="btn btn-ghost btn-sm mt-3" onClick={onRetry}>
+        <button type="button" className="btn btn-ghost btn-sm mt-4" onClick={onRetry}>
           {retryLabel || "↻"}
         </button>
       ) : null}
@@ -140,8 +148,11 @@ export function ErrorBlock({ message, onRetry = null, retryLabel }) {
 
 export function EmptyBlock({ message }) {
   return (
-    <div className="rounded-xl border border-dashed border-line px-5 py-12 text-center text-sm text-ink-soft">
-      {message}
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line bg-white/40 px-5 py-10 text-center">
+      <span className="grid h-11 w-11 place-items-center rounded-full bg-olive-100 text-olive-700">
+        <Icon name="inbox" size={18} />
+      </span>
+      <p className="text-sm font-semibold leading-6 text-ink-soft">{message}</p>
     </div>
   );
 }
@@ -168,8 +179,8 @@ export function Pagination({ meta, onPage, locale }) {
   if (!meta || !meta.last_page || meta.last_page <= 1) return null;
   const d = dict(locale);
   return (
-    <div className="mt-4 flex items-center justify-between gap-3 text-xs text-ink-soft">
-      <span>
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-soft">
+      <span className="font-semibold tabular-nums">
         {d["admin.pagination"]
           .replace("{page}", meta.current_page)
           .replace("{pages}", meta.last_page)}
@@ -269,19 +280,19 @@ export function Modal({ open, title, onClose, children, footer = null, wide = fa
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-line bg-[#fdfaf2] shadow-lift ${
+        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-[20px] border border-line bg-[#fdfaf2] shadow-lift ${
           wide ? "max-w-4xl" : "max-w-xl"
         }`}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-[#fdfaf2]/95 px-5 py-3 backdrop-blur">
-          <h2 id={titleId} className="display text-lg text-olive-950">{title}</h2>
-          <button type="button" aria-label="Close dialog" onClick={onClose} className="rounded-full p-1.5 text-ink-soft hover:bg-paper-2">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-[#fdfaf2]/95 px-6 py-4 backdrop-blur">
+          <h2 id={titleId} className="display text-lg font-extrabold text-olive-950">{title}</h2>
+          <button type="button" aria-label="Close dialog" onClick={onClose} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-soft transition hover:bg-paper-2 hover:text-olive-950">
             <Icon name="close" />
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-6">{children}</div>
         {footer ? (
-          <div className="sticky bottom-0 flex justify-end gap-2 border-t border-line bg-[#fdfaf2]/95 px-5 py-3 backdrop-blur">
+          <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t border-line bg-[#fdfaf2]/95 px-6 py-4 backdrop-blur">
             {footer}
           </div>
         ) : null}

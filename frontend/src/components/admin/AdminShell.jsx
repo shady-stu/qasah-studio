@@ -171,25 +171,24 @@ export default function AdminShell({ children }) {
     <AdminContext.Provider value={context}>
       <div className="admin-shell min-h-svh lg:flex" dir={locale === "ar" ? "rtl" : "ltr"}>
         <aside
-          className={`admin-sidebar fixed inset-y-0 z-50 flex w-64 flex-col transition-transform lg:static lg:translate-x-0 ${
-            navOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full lg:translate-x-0"
-          }`}
+          data-open={navOpen}
+          className="admin-sidebar z-50 flex w-72 shrink-0 flex-col"
         >
-          <div className="flex items-center justify-between gap-2 px-4 py-4">
-            <Link href="/admin" className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-gold text-olive-950">
-                <span className="display text-lg leading-none">ق</span>
+          <div className="flex items-center justify-between gap-2 px-5 py-5">
+            <Link href="/admin" className="flex items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-olive-950 shadow-[0_8px_20px_-8px_rgba(185,150,67,0.9)]">
+                <span className="display text-xl leading-none">ق</span>
               </span>
               <span>
                 <span className="display block text-base text-paper">{d["brand.name"]}</span>
-                <span className="block text-[0.58rem] font-bold uppercase tracking-[0.2em] text-paper/40">
+                <span className="block text-[0.62rem] font-bold uppercase tracking-[0.2em] text-paper/55">
                   {d["admin.title"]}
                 </span>
               </span>
             </Link>
             <button
               type="button"
-              className="rounded-full p-1.5 text-paper/70 hover:bg-white/10 lg:hidden"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-paper/70 transition hover:bg-white/10 hover:text-paper lg:hidden"
               onClick={() => setNavOpen(false)}
               aria-label={d["common.close"]}
             >
@@ -197,7 +196,7 @@ export default function AdminShell({ children }) {
             </button>
           </div>
 
-          <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+          <nav className="flex-1 space-y-6 overflow-y-auto px-3 pb-4" aria-label={d["admin.title"]}>
             {NAV_SECTIONS.map((section) => {
               const items = section.items.filter(
                 (item) => !item.permission || permissions.includes(item.permission)
@@ -205,10 +204,10 @@ export default function AdminShell({ children }) {
               if (!items.length) return null;
               return (
                 <div key={section.label}>
-                  <p className="mb-1.5 px-2 text-[0.58rem] font-bold uppercase tracking-[0.2em] text-paper/35">
+                  <p className="mb-2 px-3 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-paper/55">
                     {d[section.label]}
                   </p>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     {items.map((item) => {
                       const active = item.exact
                         ? pathname === item.href
@@ -219,8 +218,9 @@ export default function AdminShell({ children }) {
                           href={item.href}
                           className="admin-nav-link"
                           data-active={active}
+                          aria-current={active ? "page" : undefined}
                         >
-                          <Icon name={item.icon} size={16} />
+                          <Icon name={item.icon} size={18} />
                           <span className="truncate">{d[item.label]}</span>
                         </Link>
                       );
@@ -275,21 +275,23 @@ export default function AdminShell({ children }) {
 
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-30 border-b border-line bg-[#f7f2e7]/90 backdrop-blur">
-            <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-line text-olive-900 lg:hidden"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-white/60 text-olive-900 transition hover:border-olive-400 lg:hidden"
                   onClick={() => setNavOpen(true)}
                   aria-label={d["nav.menu"]}
                 >
                   <Icon name="menu" size={17} />
                 </button>
-                <div>
-                  <p className="text-[0.58rem] font-bold uppercase tracking-[0.2em] text-ink-soft/50">
-                    {d["admin.title"]}
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-extrabold text-olive-950">
+                    {routeItem ? d[routeItem.label] : d["admin.title"]}
                   </p>
-                  <p className="text-sm font-bold text-olive-950">{user?.name}</p>
+                  <p className="truncate text-[0.68rem] font-semibold text-ink-soft">
+                    {user?.name} · {d[`admin.users.role.${user?.role}`] || user?.role}
+                  </p>
                 </div>
               </div>
 
@@ -297,7 +299,7 @@ export default function AdminShell({ children }) {
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event("qs:command"))}
-                  className="hidden items-center gap-2 rounded-full border border-line bg-white/60 px-3 py-1.5 text-xs font-bold text-ink-soft transition hover:border-olive-400 hover:text-olive-900 sm:flex"
+                  className="hidden min-h-10 items-center gap-2 rounded-full border border-line bg-white/60 px-4 text-xs font-bold text-ink-soft transition hover:border-olive-400 hover:text-olive-900 sm:flex"
                 >
                   <Icon name="search" size={14} />
                   <span>{d["admin.command.search"]}</span>
@@ -308,7 +310,7 @@ export default function AdminShell({ children }) {
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event("qs:command"))}
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-line text-olive-900 sm:hidden"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-white/60 text-olive-900 sm:hidden"
                   aria-label={d["admin.command.open"]}
                 >
                   <Icon name="search" size={16} />
@@ -316,7 +318,7 @@ export default function AdminShell({ children }) {
                 <button
                   type="button"
                   onClick={toggleLocale}
-                  className="rounded-full border border-line px-3 py-1.5 text-xs font-bold text-olive-900 hover:border-olive-500"
+                  className="min-h-10 rounded-full border border-line bg-white/60 px-4 text-xs font-bold text-olive-900 transition hover:border-olive-500"
                 >
                   {locale === "ar" ? "English" : "العربية"}
                 </button>
@@ -327,7 +329,7 @@ export default function AdminShell({ children }) {
             </div>
           </header>
 
-          <main className="px-4 py-6 sm:px-6 sm:py-8">
+          <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {denied ? (
               <section className="card mx-auto max-w-xl p-8 text-center" role="alert">
                 <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-vermilion-soft text-vermilion-dark">

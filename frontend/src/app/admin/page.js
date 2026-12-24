@@ -95,16 +95,14 @@ export default function DashboardPage() {
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {visibleKpis.map((item) => (
-                <Link key={item.key} href={item.href} className="stat-tile transition hover:border-olive-300 hover:shadow-card">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="stat-value">{formatNumber(kpis[item.key], locale)}</span>
-                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-olive-100 text-olive-700">
-                      <Icon name={item.icon} size={15} />
-                    </span>
-                  </div>
-                  <div className="mt-1 text-[0.7rem] font-semibold text-ink-soft/75">
+                <Link key={item.key} href={item.href} className="stat-tile">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-olive-100 text-olive-800">
+                    <Icon name={item.icon} size={18} />
+                  </span>
+                  <span className="stat-value">{formatNumber(kpis[item.key], locale)}</span>
+                  <span className="text-[0.82rem] font-semibold text-ink-soft">
                     {d[item.label]}
-                  </div>
+                  </span>
                 </Link>
               ))}
             </div>
@@ -208,12 +206,16 @@ export default function DashboardPage() {
 }
 
 function Panel({ title, href, children }) {
+  const { locale } = useAdmin();
   return (
-    <section className="admin-card p-5">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-extrabold text-olive-950">{title}</h2>
-        <Link href={href} className="text-[0.7rem] font-bold text-vermilion hover:underline">
-          ↗
+    <section className="admin-card p-5 sm:p-6">
+      <div className="mb-3 flex items-center justify-between gap-3 border-b border-line/60 pb-3">
+        <h2 className="text-[0.95rem] font-extrabold text-olive-950">{title}</h2>
+        <Link
+          href={href}
+          className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[0.7rem] font-bold text-olive-900 transition hover:border-gold hover:bg-gold/10"
+        >
+          {dict(locale)["cta.viewAll"]}
         </Link>
       </div>
       {children}
@@ -222,7 +224,7 @@ function Panel({ title, href, children }) {
 }
 
 function Muted({ children }) {
-  return <p className="py-6 text-center text-xs text-ink-soft/60">{children}</p>;
+  return <p className="py-8 text-center text-sm font-semibold text-ink-soft">{children}</p>;
 }
 
 function arDate(locale) {
